@@ -25,9 +25,16 @@ def candidate(statement, evidence, kind="constraint", confidence=.9):
     return {"kind": kind, "statement": statement, "evidence": evidence, "confidence": confidence}
 
 
-def context_link(context_id, evidence, strength="strong", label="Venue advice"):
+def context_link(context_id, evidence, strength="strong", label="Venue advice", relation="relies_on"):
     return {"context_id": context_id, "label": label, "strength": strength,
-            "rationale": "The venue advice relies on this funding constraint.", "evidence": evidence}
+            "rationale": "The venue advice relies on this funding constraint.", "evidence": evidence,
+            "relation": relation}
+
+
+def message_link(message_id, evidence, dependency_ids, strength="strong", relation="relies_on"):
+    return {"message_id": message_id, "label": "Reused advice", "strength": strength,
+            "rationale": "Reuses the selected earlier advice.", "evidence": evidence,
+            "relation": relation, "dependency_ids": dependency_ids}
 
 
 EMPTY_EXTRACTION = {"items": []}

@@ -46,8 +46,10 @@ class AnthropicProviderTests(unittest.TestCase):
                 "context_id": "ctx_budget", "proposed_statement": "Budget excludes venue",
                 "rationale": "Separate funding", "confidence": .8}]}),
             (TraceResult, {"context_links": [{"context_id": "ctx_budget", "label": "Room choice",
-                "strength": "strong", "rationale": "Uses budget", "evidence": "room"}],
-                "message_links": []}),
+                "strength": "strong", "rationale": "Uses budget", "evidence": "room", "relation": "relies_on"}],
+                "message_links": [{"message_id": "msg_prior", "relation": "discusses",
+                    "dependency_ids": ["dep_budget"], "label": "Historical budget",
+                    "strength": "possible", "rationale": "Discusses prior advice", "evidence": "prior"}]}),
         ]
         for schema, output in examples:
             with self.subTest(schema=schema):

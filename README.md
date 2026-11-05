@@ -125,13 +125,17 @@ The modules in `backend/app/intelligence/` return typed analysis; `ContextEngine
 
 - `extraction.py`: extracts atomic goals, constraints, preferences, assumptions, and decisions from a source message. Every item must include a verbatim source quote. The engine assigns IDs, source turns, and user/AI origin. New AI assumptions and decisions are extracted separately from user context.
 - `drift.py`: identifies equivalent context and explicit or implicit revisions. It checks model-returned context IDs and candidate indices. A revision marks the old item questionable and creates a pending event; the replacement does not enter the ledger until the user accepts it. Compatible new context can be added immediately.
-- `dependencies.py`: analyzes whether an assistant output materially relies on ledger items or earlier assistant outputs. Evidence must occur in the target output. Parent dependencies are propagated into the existing context-to-message dependency format, with the weakest path strength preserved and the intermediate turn included in the rationale. The UI therefore receives direct and transitive impact without a new graph contract.
+- `dependencies.py`: classifies links as actual reliance, discussion, or revision. Only reliance creates dependencies; quoting an old assumption to reject it does not. Evidence must occur in the target output. When an answer reuses part of an earlier output, the model must explicitly select that parent's relevant dependency IDs. Unrelated premises from the same answer are not automatically inherited. Selected dependencies propagate into the existing context-to-message format with the weakest path strength preserved and the intermediate turn included in the rationale.
 - `assistant.py`: generates general conversation replies and regenerates a selected output using reviewed context. Repairs append a new answer; original messages remain available. Other affected outputs remain unrepaired until selected. A repair that the tracer still links to accepted stale context is rejected.
 - `schemas.py` and `provider.py`: define strict internal Pydantic contracts, a replaceable `StructuredLLM` protocol, and the `OpenAIStructuredLLM` adapter. `anthropic_provider.py` implements the same interface for Claude. All intelligence modules share the selected adapter; tests can inject a scripted implementation without changing the engine or frontend.
 
 A typical turn extracts user context, detects drift when prior context exists, generates an answer, extracts new AI assumptions, and traces dependencies. This takes up to five sequential model calls. Repair uses up to three. Accept/keep actions need no model call, are idempotent, and preserve the existing review workflow. Repair requires an accepted update. A regenerated output can resolve multiple accepted stale dependencies on that same output, while dependencies on other outputs remain visible.
 
-The public `AppState`, `ContextItem`, `DriftEvent`, and `Dependency` shapes and all endpoint paths remain unchanged. The frontend adds loading guards and visible request errors around the existing controls.
+Accepting a revision preserves the context item's original user/AI authorship. Its `source_turn` points to evidence for the revised version, while the accepted drift event records user approval and links back to the original item. User approval does not turn an AI-authored assumption into a user-authored fact.
+
+The impact panel groups all affected context items into one card per assistant answer, with a link back to the original answer and one regeneration action. It lists answers produced before each accepted change's trigger turn. Later change-review explanations remain in the conversation rather than appearing as earlier outputs to repair. The repair endpoint enforces the same temporal rule.
+
+The public `AppState`, `ContextItem`, `DriftEvent`, and `Dependency` shapes and all endpoint paths remain unchanged. Existing recorded dependencies are not retrospectively reclassified when inference prompts change; start a fresh scenario to evaluate the updated tracing rules.
 
 ## Verification
 
@@ -145,10 +149,13 @@ python -m unittest discover -s tests -v
 From `frontend`:
 
 ```bash
+npm test
 npm run build
 ```
 
-Tests run offline without credentials. They cover the seeded deterministic scenario, a non-travel LLM workflow, AI provenance, equivalent and compatible context, pending/accepted/dismissed transitions, transitive dependency strength, selective repair, rollback, invalid evidence/references, provider selection, and the unchanged API contract. Transport tests exercise the real OpenAI and Anthropic SDKs against mocked HTTP responses, including structured schemas, refusals, timeouts, and incomplete responses. Claude tests also verify that confidence bounds are enforced after schema transformation. These tests verify integration behavior; they do not measure a live model's semantic accuracy.
+Frontend tests use Node's built-in TypeScript stripping and test runner, verified with Node 24. They check grouping by answer, excluding later review replies, accepted/pending/dismissed changes, and keeping other outputs visible after one repair.
+
+Tests run offline without credentials. They cover the seeded deterministic scenario, a non-travel LLM workflow, AI provenance across accepted revisions, equivalent and compatible context, pending/accepted/dismissed transitions, scoped transitive dependencies, discussion versus reliance, selective repair of multiple stale assumptions on one answer, rollback, invalid evidence/references, provider selection, and the unchanged API contract. Transport tests exercise the real OpenAI and Anthropic SDKs against mocked HTTP responses, including structured schemas, refusals, timeouts, and incomplete responses. Claude tests also verify that confidence bounds are enforced after schema transformation. These tests verify integration behavior; they do not measure a live model's semantic accuracy.
 
 ## Research limitations and next milestone
 

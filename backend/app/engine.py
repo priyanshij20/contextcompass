@@ -237,7 +237,9 @@ class ContextEngine:
             self.state.context.append(ContextItem(
                 id=uid("ctx"), kind=old.kind,
                 statement=event.proposed_statement,
-                source_turn=event.trigger_turn, origin="user",
+                # The trigger is evidence for this revision; accepting it does
+                # not change who authored the original context.
+                source_turn=event.trigger_turn, origin=old.origin,
                 confidence=self._proposal_confidence.get(event.id, .95),
             ))
         return self.state
@@ -258,8 +260,12 @@ class ContextEngine:
         if not dep or dep.repaired:
             return self.state
         accepted = {e.context_id for e in self.state.drift_events if e.status == "accepted"}
-        if dep.context_id not in accepted:
-            raise WorkflowError("Accept the context update before repairing an affected output")
+        original = next((m for m in self.state.messages if m.id == dep.message_id), None)
+        eligible_context_ids = {e.context_id for e in self.state.drift_events
+                                if e.status == "accepted" and original
+                                and original.role == "assistant" and original.turn < e.trigger_turn}
+        if dep.context_id not in eligible_context_ids:
+            raise WorkflowError("Repair requires an earlier answer affected by an accepted context update")
         if self.intelligence is not None:
             text = self.intelligence.assistant.repair(self.state, dep)
             reply = self._add_message("assistant", text)
@@ -270,7 +276,7 @@ class ContextEngine:
             self.state.dependencies.extend(traced)
             # One regenerated output addresses its accepted stale assumptions.
             for affected in self.state.dependencies:
-                if affected.message_id == dep.message_id and affected.context_id in accepted:
+                if affected.message_id == dep.message_id and affected.context_id in eligible_context_ids:
                     affected.repaired = True
             return self.state
         dep.repaired = True

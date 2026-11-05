@@ -3,7 +3,7 @@ import unittest
 from app.engine import ContextEngine, WorkflowError
 from app.intelligence import Intelligence
 from app.intelligence.provider import IntelligenceError
-from app.models import ContextItem, ContextKind, ContextStatus
+from app.models import ContextItem, ContextKind, ContextStatus, Dependency, DriftEvent, Message
 from helpers import ScriptedLLM, candidate, context_link, EMPTY_DRIFT, EMPTY_EXTRACTION, EMPTY_TRACE
 
 
@@ -90,6 +90,7 @@ class LLMWorkflowTests(unittest.TestCase):
             "message_id": p["prior_outputs"][0]["id"], "label": "Workshop checklist",
             "strength": "possible", "rationale": "The checklist reuses the venue recommendation.",
             "evidence": "reserve that room",
+            "relation": "relies_on", "dependency_ids": [p["prior_dependencies"][0]["id"]],
         }]})
         self.engine.send("Write a checklist based on that recommendation.")
         self.changed_turn()
@@ -230,6 +231,57 @@ class LLMWorkflowTests(unittest.TestCase):
         with self.assertRaises(IntelligenceError):
             self.engine.repair_dependency(self.engine.state.dependencies[0].id)
         self.assertEqual(self.engine.snapshot().model_dump(), original)
+
+    def test_selective_repair_resolves_all_stale_context_on_only_selected_answer(self):
+        engine = self.engine
+        engine.state.messages = [
+            Message(id="user1", role="user", turn=1, text="Budget is $600 including venue."),
+            Message(id="room", role="assistant", turn=2, text="Reserve a room; allocate half the budget."),
+            Message(id="user3", role="user", turn=3, text="How long should the workshop last?"),
+            Message(id="duration", role="assistant", turn=4, text="Keep it short to reduce venue costs."),
+            Message(id="change", role="user", turn=5, text="Sponsor pays for venue separately."),
+            Message(id="review", role="assistant", turn=6, text="Review the proposed budget update."),
+        ]
+        engine.turn = 6
+        engine.state.context = [
+            ContextItem(id="budget", kind=ContextKind.constraint, statement="Budget includes venue",
+                        source_turn=1, origin="user"),
+            ContextItem(id="share", kind=ContextKind.assumption, statement="Allocate half the budget to venue",
+                        source_turn=2, origin="ai"),
+        ]
+        for context_id, proposed in [("budget", "Budget excludes venue"), ("share", "Venue does not use personal budget")]:
+            engine.state.drift_events.append(DriftEvent(id=f"change_{context_id}", context_id=context_id,
+                old_statement=next(c.statement for c in engine.state.context if c.id == context_id),
+                proposed_statement=proposed, trigger_turn=5, trigger_text=engine.state.messages[4].text))
+            engine.accept_drift(f"change_{context_id}")
+        replacement = engine.state.context[-1]
+        self.assertEqual(replacement.origin, "ai")
+        self.assertEqual(replacement.source_turn, 5)  # revision evidence, not authorship
+        self.assertEqual(engine.state.context[2].origin, "user")
+        self.assertEqual(engine.state.context[1].source_turn, 2)
+        self.assertEqual(engine.state.drift_events[1].status, "accepted")
+        engine.state.dependencies = [
+            Dependency(id="room_budget", context_id="budget", message_id="room", label="Room budget", rationale="Uses budget"),
+            Dependency(id="room_share", context_id="share", message_id="room", label="Room share", rationale="Uses half-budget assumption"),
+            Dependency(id="duration_budget", context_id="budget", message_id="duration", label="Duration budget", rationale="Uses budget"),
+            Dependency(id="review_budget", context_id="budget", message_id="review", label="Review", rationale="Discusses old budget"),
+        ]
+        with self.assertRaises(WorkflowError):
+            engine.repair_dependency("review_budget")
+        before = [m.model_dump() for m in engine.state.messages]
+        self.llm.add("selective_repair", {"text": "Updated room advice: the old half-budget cap no longer applies."})
+        self.llm.add("context_extraction", EMPTY_EXTRACTION)
+        # Comparing against the old cap should not invalidate an otherwise good repair.
+        self.llm.add("dependency_tracing", {"context_links": [
+            context_link("share", "old half-budget cap", relation="revises"),
+        ], "message_links": []})
+        engine.repair_dependency("room_budget")
+        engine.repair_dependency("room_share")  # grouped repair is also idempotent
+        self.assertEqual([m.model_dump() for m in engine.state.messages[:-1]], before)
+        self.assertEqual(engine.turn, 7)
+        self.assertEqual([d.repaired for d in engine.state.dependencies], [True, True, False, False])
+        self.assertEqual(engine.state.messages[-1].role, "assistant")
+        self.assertFalse(self.llm.steps)
 
     def test_snapshot_is_isolated(self):
         self.engine.state.context.append(ContextItem(

@@ -9,6 +9,7 @@ from ..models import ContextKind
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Confidence = Annotated[float, Field(ge=0, le=1)]
+Relation = Literal["relies_on", "discusses", "revises"]
 
 
 class StructuredModel(BaseModel):
@@ -44,6 +45,7 @@ class DriftResult(StructuredModel):
 
 class ContextLink(StructuredModel):
     context_id: Text
+    relation: Relation
     label: Text
     strength: Literal["strong", "possible"]
     rationale: Text
@@ -52,6 +54,8 @@ class ContextLink(StructuredModel):
 
 class MessageLink(StructuredModel):
     message_id: Text
+    relation: Relation
+    dependency_ids: list[Text]
     label: Text
     strength: Literal["strong", "possible"]
     rationale: Text

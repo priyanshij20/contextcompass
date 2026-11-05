@@ -8,7 +8,7 @@ from app.intelligence.extraction import ContextExtractor
 from app.intelligence.provider import IntelligenceError
 from app.intelligence.schemas import ExtractionResult, ContextCandidate
 from app.models import AppState, ContextItem, ContextKind, Dependency, Message
-from helpers import ScriptedLLM, candidate, context_link
+from helpers import ScriptedLLM, candidate, context_link, message_link
 
 
 class IntelligenceValidationTests(unittest.TestCase):
@@ -64,6 +64,7 @@ class IntelligenceValidationTests(unittest.TestCase):
             {"context_links": [], "message_links": [{
                 "message_id": target.id, "label": "Cycle", "strength": "strong",
                 "rationale": "Self reference", "evidence": "room",
+                "relation": "relies_on", "dependency_ids": [],
             }]},
         ]
         for result in invalid:
@@ -82,7 +83,8 @@ class IntelligenceValidationTests(unittest.TestCase):
         self.llm.add("dependency_tracing", {"context_links": [
             context_link(self.item.id, "room", "possible"), context_link(self.item.id, "room", "strong"),
         ], "message_links": [{"message_id": prior.id, "label": "Reuse", "strength": "strong",
-                               "rationale": "Reuses room.", "evidence": "Reuse"}]})
+                               "rationale": "Reuses room.", "evidence": "Reuse",
+                               "relation": "relies_on", "dependency_ids": ["dep"]}]})
         edges = DependencyTracer(self.llm).trace(target, state)
         self.assertEqual(len(edges), 1)
         self.assertEqual(edges[0].strength, "strong")
@@ -97,11 +99,65 @@ class IntelligenceValidationTests(unittest.TestCase):
                 result = {"context_links": [], "message_links": [{
                     "message_id": state.messages[-1].id, "label": "Reuse", "strength": strength,
                     "rationale": "Uses previous advice.", "evidence": "Reuse",
+                    "relation": "relies_on", "dependency_ids": [state.dependencies[-1].id],
                 }]}
             self.llm.add("dependency_tracing", result)
             state.dependencies.extend(DependencyTracer(self.llm).trace(target, state))
             state.messages.append(target)
         self.assertEqual([d.strength for d in state.dependencies], ["possible"] * 3)
+
+    def parent_state(self):
+        location = ContextItem(id="ctx_location", kind=ContextKind.assumption,
+            statement="Location matters more than amenities", source_turn=2, origin="ai")
+        prior = Message(id="prior", turn=2, role="assistant", text="Budget advice and location advice.")
+        target = Message(id="target", turn=4, role="assistant", text="Reuse the budget advice.")
+        state = AppState(context=[self.item, location], messages=[prior, target], dependencies=[
+            Dependency(id="dep_budget", context_id=self.item.id, message_id=prior.id,
+                label="Budget advice", strength="strong", rationale="Uses budget."),
+            Dependency(id="dep_location", context_id=location.id, message_id=prior.id,
+                label="Location advice", strength="strong", rationale="Uses location preference."),
+        ])
+        return state, prior, target
+
+    def test_reusing_one_part_of_answer_does_not_inherit_unrelated_assumptions(self):
+        state, prior, target = self.parent_state()
+        self.llm.add("dependency_tracing", {"context_links": [], "message_links": [
+            message_link(prior.id, "budget advice", ["dep_budget"]),
+        ]})
+        edges = DependencyTracer(self.llm).trace(target, state)
+        self.assertEqual([d.context_id for d in edges], [self.item.id])
+        supplied = self.llm.calls[-1][1]["prior_dependencies"]
+        self.assertEqual({d["id"] for d in supplied}, {"dep_budget", "dep_location"})
+
+    def test_historical_discussion_and_revision_create_no_dependency(self):
+        for relation in ["discusses", "revises"]:
+            with self.subTest(relation=relation):
+                state, prior, target = self.parent_state()
+                self.llm.add("dependency_tracing", {"context_links": [
+                    context_link(self.item.id, "budget advice", relation=relation),
+                ], "message_links": [message_link(prior.id, "budget advice", ["dep_budget"], relation=relation)]})
+                self.assertEqual(DependencyTracer(self.llm).trace(target, state), [])
+
+    def test_inheritance_requires_explicit_dependency_selection(self):
+        state, prior, target = self.parent_state()
+        self.llm.add("dependency_tracing", {"context_links": [], "message_links": [
+            message_link(prior.id, "budget advice", []),
+        ]})
+        self.assertEqual(DependencyTracer(self.llm).trace(target, state), [])
+
+    def test_unknown_or_other_parents_dependency_is_rejected(self):
+        state, prior, target = self.parent_state()
+        other = Message(id="other", turn=3, role="assistant", text="Other advice.")
+        state.messages.append(other)
+        state.dependencies.append(Dependency(id="dep_other", context_id=self.item.id,
+            message_id=other.id, label="Other advice", rationale="Different parent."))
+        for dependency_id in ["invented", "dep_other"]:
+            with self.subTest(dependency_id=dependency_id):
+                self.llm.add("dependency_tracing", {"context_links": [], "message_links": [
+                    message_link(prior.id, "budget advice", [dependency_id]),
+                ]})
+                with self.assertRaises(IntelligenceError):
+                    DependencyTracer(self.llm).trace(target, state)
 
 
 if __name__ == "__main__":

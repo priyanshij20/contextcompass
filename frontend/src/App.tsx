@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from './api'
+import { groupImpactedOutputs } from './impact'
 import type { AppState, ContextItem } from './types'
 
 const empty:AppState={messages:[],context:[],dependencies:[],drift_events:[]}
@@ -24,8 +25,7 @@ export default function App(){
   const [loading,setLoading]=useState(false)
   const [error,setError]=useState('')
   const pending=state.drift_events.find(e=>e.status==='pending')
-  const acceptedIds=useMemo(()=>new Set(state.drift_events.filter(e=>e.status==='accepted').map(e=>e.context_id)),[state])
-  const impacted=state.dependencies.filter(d=>acceptedIds.has(d.context_id) && !d.repaired)
+  const impacted=useMemo(()=>groupImpactedOutputs(state),[state])
 
   useEffect(()=>{api.state().then(setState).catch(e=>setError(e instanceof Error ? e.message : 'Unable to load conversation'))},[])
   async function send(text=input){ if(!text.trim()||loading)return; setLoading(true); setError(''); try{setState(await api.message(text)); setInput('')} catch(e){setError(e instanceof Error ? e.message : 'Unable to send message')} finally{setLoading(false)} }
@@ -38,7 +38,7 @@ export default function App(){
         <div className="panel-title"><span>Conversation</span><span className="badge">Prototype condition: Full ContextCompass</span></div>
         <div className="messages">
           {state.messages.length===0 && <div className="empty-state"><h2>Try the seeded study scenario</h2><p>Use the chips below in order. The fourth message implicitly changes an earlier budget constraint.</p><div className="prompt-grid">{demoPrompts.map((p,i)=><button key={p} disabled={loading} onClick={()=>send(p)}><b>{i+1}</b>{p}</button>)}</div></div>}
-          {state.messages.map(m=><div key={m.id} className={`message ${m.role}`}><div className="turn">Turn {m.turn}</div><div>{m.text}</div></div>)}
+          {state.messages.map(m=><div key={m.id} id={m.id} className={`message ${m.role}`}><div className="turn">Turn {m.turn}</div><div>{m.text}</div></div>)}
         </div>
         {error && <div className="request-error" role="alert">{error}</div>}
         <div className="composer"><input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')send()}} placeholder="Continue the conversation…"/><button onClick={()=>send()} disabled={loading}>{loading ? 'Working…' : 'Send'}</button></div>
@@ -53,7 +53,12 @@ export default function App(){
             return items.length ? <div key={kind} className="context-group"><h3>{kind}s</h3>{items.map(item=><ContextCard key={item.id} item={item}/>)}</div>:null
           })}
 
-        {impacted.length>0 && <div className="impact-section"><h2>Downstream impact</h2><p>These earlier outputs depended on the changed context.</p>{impacted.map(d=><div className="impact-card" key={d.id}><div className="impact-head"><b>{d.label}</b><span>{d.strength} dependency</span></div><p>{d.rationale}</p><button disabled={loading} onClick={()=>action(()=>api.repair(d.id))}>Regenerate affected output</button></div>)}</div>}
+        {impacted.length>0 && <div className="impact-section"><h2>Downstream impact</h2><p>These earlier outputs depended on the changed context.</p>{impacted.map(output=><div className="impact-card" key={output.message.id}>
+          <div className="impact-head"><b>Answer from turn {output.message.turn}</b><span>{output.dependencies.length} affected context {output.dependencies.length===1 ? 'item' : 'items'}</span></div>
+          <a className="impact-source" href={`#${output.message.id}`}>View original answer</a>
+          {output.dependencies.map(d=><div className="impact-reason" key={d.id}><b>{d.label} · {d.strength}</b><p>{d.rationale}</p></div>)}
+          <button disabled={loading} onClick={()=>action(()=>api.repair(output.dependencies[0].id))}>Regenerate affected output</button>
+        </div>)}</div>}
       </aside>
     </main>
 
