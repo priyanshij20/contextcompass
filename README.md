@@ -76,18 +76,44 @@ Run this first in deterministic mode to check the interface. Then enable LLM mod
 From `backend`, with the virtual environment activated:
 
 ```bash
-cp .env.example .env
-# Edit .env: set OPENAI_API_KEY and OPENAI_MODEL.
+pip install -r requirements.txt
+test -f .env || cp .env.example .env
+# Edit .env using the provider settings below.
 uvicorn app.main:app --reload --port 8000 --env-file .env
 ```
 
-Choose a model available in your account that supports the Responses API and Structured Outputs. The adapter uses the SDK's Pydantic `responses.parse` helper, following the [official OpenAI Structured Outputs documentation](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses). No model ID is hardcoded. Credentials stay on the backend; `.env` is ignored by Git. Environment files are loaded by Uvicorn only when `--env-file` is supplied.
+For **Claude**, set these values in `backend/.env`:
+
+```dotenv
+CONTEXTCOMPASS_ENGINE=llm
+CONTEXTCOMPASS_LLM_PROVIDER=anthropic
+ANTHROPIC_API_KEY=your-anthropic-api-key
+ANTHROPIC_MODEL=your-claude-model-id
+```
+
+Choose a Claude API model available in your account that supports structured outputs. The Anthropic adapter uses the SDK's Pydantic `messages.parse` helper; the SDK transforms unsupported schema constraints and validates the response against the original model. See the [official Anthropic structured-output documentation](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
+
+For **OpenAI**, use these values instead:
+
+```dotenv
+CONTEXTCOMPASS_ENGINE=llm
+CONTEXTCOMPASS_LLM_PROVIDER=openai
+OPENAI_API_KEY=your-openai-api-key
+OPENAI_MODEL=your-openai-model-id
+```
+
+Choose a model supporting the Responses API and Structured Outputs. The OpenAI adapter uses Pydantic `responses.parse`, following the [official OpenAI Structured Outputs documentation](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses).
+
+No model ID is hardcoded. Credentials stay on the backend; `.env` is ignored by Git. The example file selects Anthropic, while an unset provider defaults to OpenAI to preserve existing configurations. Only the selected provider's credentials are required; the application never falls back to another provider. Environment files are loaded by Uvicorn only when `--env-file` is supplied. Restart the backend after changing provider settings; switching modes starts a fresh in-memory session.
 
 | Setting | Purpose | Default |
 | --- | --- | --- |
 | `CONTEXTCOMPASS_ENGINE` | `deterministic` or `llm` | `deterministic` |
-| `OPENAI_API_KEY` | Backend API credential; required in LLM mode | unset |
-| `OPENAI_MODEL` | Structured-output model ID; required in LLM mode | unset |
+| `CONTEXTCOMPASS_LLM_PROVIDER` | `anthropic` for Claude, or `openai` | `openai` |
+| `ANTHROPIC_API_KEY` | Backend API credential; required for Anthropic LLM mode | unset |
+| `ANTHROPIC_MODEL` | Claude structured-output model ID; required for Anthropic LLM mode | unset |
+| `OPENAI_API_KEY` | Backend API credential; required for OpenAI LLM mode | unset |
+| `OPENAI_MODEL` | Structured-output model ID; required for OpenAI LLM mode | unset |
 | `CONTEXTCOMPASS_LLM_TIMEOUT_SECONDS` | Timeout per provider request, with at most one SDK retry | `60` |
 | `CONTEXTCOMPASS_LLM_MAX_OUTPUT_TOKENS` | Output limit per inference call | `4096` |
 
@@ -101,7 +127,7 @@ The modules in `backend/app/intelligence/` return typed analysis; `ContextEngine
 - `drift.py`: identifies equivalent context and explicit or implicit revisions. It checks model-returned context IDs and candidate indices. A revision marks the old item questionable and creates a pending event; the replacement does not enter the ledger until the user accepts it. Compatible new context can be added immediately.
 - `dependencies.py`: analyzes whether an assistant output materially relies on ledger items or earlier assistant outputs. Evidence must occur in the target output. Parent dependencies are propagated into the existing context-to-message dependency format, with the weakest path strength preserved and the intermediate turn included in the rationale. The UI therefore receives direct and transitive impact without a new graph contract.
 - `assistant.py`: generates general conversation replies and regenerates a selected output using reviewed context. Repairs append a new answer; original messages remain available. Other affected outputs remain unrepaired until selected. A repair that the tracer still links to accepted stale context is rejected.
-- `schemas.py` and `provider.py`: define strict internal Pydantic contracts and a replaceable `StructuredLLM` protocol. `OpenAIStructuredLLM` is the provided adapter; tests inject a scripted implementation. Alternate providers can implement the same protocol without changing the engine or frontend.
+- `schemas.py` and `provider.py`: define strict internal Pydantic contracts, a replaceable `StructuredLLM` protocol, and the `OpenAIStructuredLLM` adapter. `anthropic_provider.py` implements the same interface for Claude. All intelligence modules share the selected adapter; tests can inject a scripted implementation without changing the engine or frontend.
 
 A typical turn extracts user context, detects drift when prior context exists, generates an answer, extracts new AI assumptions, and traces dependencies. This takes up to five sequential model calls. Repair uses up to three. Accept/keep actions need no model call, are idempotent, and preserve the existing review workflow. Repair requires an accepted update. A regenerated output can resolve multiple accepted stale dependencies on that same output, while dependencies on other outputs remain visible.
 
@@ -122,13 +148,13 @@ From `frontend`:
 npm run build
 ```
 
-Tests run offline without credentials. They cover the seeded deterministic scenario, a non-travel LLM workflow, AI provenance, equivalent and compatible context, pending/accepted/dismissed transitions, transitive dependency strength, selective repair, rollback, invalid evidence/references, and the unchanged API contract. Transport tests exercise the real OpenAI SDK against mocked HTTP responses, including strict schemas, refusals, timeouts, and incomplete responses. They verify integration behavior; they do not measure a live model's semantic accuracy.
+Tests run offline without credentials. They cover the seeded deterministic scenario, a non-travel LLM workflow, AI provenance, equivalent and compatible context, pending/accepted/dismissed transitions, transitive dependency strength, selective repair, rollback, invalid evidence/references, provider selection, and the unchanged API contract. Transport tests exercise the real OpenAI and Anthropic SDKs against mocked HTTP responses, including structured schemas, refusals, timeouts, and incomplete responses. Claude tests also verify that confidence bounds are enforced after schema transformation. These tests verify integration behavior; they do not measure a live model's semantic accuracy.
 
 ## Research limitations and next milestone
 
 State is still in memory and shared by one backend process, matching the starter. Mutations are serialized within that process; use one worker for a pilot. Restart/reset discards the session. There is no participant isolation or database yet.
 
-LLM calls send conversation and ledger data to the configured provider, with response storage disabled via `store=False`. Full relevant history is supplied rather than silently truncated; latency and input size grow with the conversation and can exceed a model's context limit. Dependency analysis is a model judgment about expressed reliance, not access to the model's internal reasoning. Missed extraction or dependency edges can hide downstream impact, and model confidence is not calibrated. Live evaluation should measure explicit and implicit revisions, negation, hypotheticals, scope changes, unrelated additions, and repair quality before using model results as research ground truth.
+LLM calls send conversation and ledger data to the selected provider. OpenAI requests include `store=False`; Claude requests use the Anthropic Messages API. Full relevant history is supplied rather than silently truncated; latency and input size grow with the conversation and can exceed a model's context limit. Dependency analysis is a model judgment about expressed reliance, not access to the model's internal reasoning. Missed extraction or dependency edges can hide downstream impact, and model confidence is not calibrated. Live evaluation should measure explicit and implicit revisions, negation, hypotheticals, scope changes, unrelated additions, and repair quality before using model results as research ground truth.
 
 Next: add labeled model evaluations, session persistence and participant isolation, then a study-mode switch for conventional chat, an assumption-ledger baseline, and full ContextCompass.
 

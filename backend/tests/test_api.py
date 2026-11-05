@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from app.config import create_engine
 from app.engine import ContextEngine
 from app.intelligence import Intelligence
-from app.intelligence.provider import IntelligenceError
+from app.intelligence.anthropic_provider import AnthropicStructuredLLM
+from app.intelligence.provider import IntelligenceError, OpenAIStructuredLLM
 from app.models import AppState
 from helpers import ScriptedLLM
 
@@ -30,7 +31,43 @@ class ConfigurationTests(unittest.TestCase):
                                      "OPENAI_MODEL": "test-model"}, clear=True):
             engine = create_engine()
             self.assertIsNotNone(engine.intelligence)
+            self.assertIsInstance(engine.intelligence.extractor.llm, OpenAIStructuredLLM)
             engine.intelligence.extractor.llm.client.close()
+
+    def test_anthropic_configuration_requires_only_anthropic_credentials(self):
+        with patch.dict(os.environ, {"CONTEXTCOMPASS_ENGINE": "llm",
+                                     "CONTEXTCOMPASS_LLM_PROVIDER": "anthropic",
+                                     "ANTHROPIC_API_KEY": "test-key",
+                                     "ANTHROPIC_MODEL": "test-claude-model",
+                                     "CONTEXTCOMPASS_LLM_TIMEOUT_SECONDS": "25",
+                                     "CONTEXTCOMPASS_LLM_MAX_OUTPUT_TOKENS": "2048"}, clear=True):
+            engine = create_engine()
+            provider = engine.intelligence.extractor.llm
+            self.addCleanup(provider.client.close)
+            self.assertIsInstance(provider, AnthropicStructuredLLM)
+            self.assertEqual(provider.model, "test-claude-model")
+            self.assertEqual(provider.max_output_tokens, 2048)
+            self.assertEqual(provider.client.timeout, 25)
+            self.assertEqual(provider.client.max_retries, 1)
+            self.assertIs(engine.intelligence.drift_detector.llm, provider)
+            self.assertIs(engine.intelligence.dependency_tracer.llm, provider)
+            self.assertIs(engine.intelligence.assistant.llm, provider)
+
+    def test_provider_selection_is_explicit_without_cross_provider_fallback(self):
+        configs = [
+            ({"CONTEXTCOMPASS_LLM_PROVIDER": "unknown"}, "must be openai or anthropic"),
+            ({"CONTEXTCOMPASS_LLM_PROVIDER": "anthropic", "OPENAI_API_KEY": "test",
+              "OPENAI_MODEL": "test"}, "ANTHROPIC_API_KEY and ANTHROPIC_MODEL"),
+            ({"CONTEXTCOMPASS_LLM_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "test"},
+             "ANTHROPIC_API_KEY and ANTHROPIC_MODEL"),
+            ({"CONTEXTCOMPASS_LLM_PROVIDER": "openai", "ANTHROPIC_API_KEY": "test",
+              "ANTHROPIC_MODEL": "test"}, "OPENAI_API_KEY and OPENAI_MODEL"),
+        ]
+        for config, error in configs:
+            with self.subTest(config=config), patch.dict(os.environ,
+                    {"CONTEXTCOMPASS_ENGINE": "llm", **config}, clear=True):
+                with self.assertRaisesRegex(ValueError, error):
+                    create_engine()
 
 
 class APIContractTests(unittest.TestCase):
