@@ -12,7 +12,15 @@ constraints, preferences, assumptions, and decisions into atomic statements.
 Preserve scope, amounts, units, negation, and uncertainty. A question, hypothetical,
 quoted claim, or rejected suggestion is not a new commitment. Do not invent facts.
 For a user message extract stated context and clearly implied assumptions, with
-lower confidence for inference. For an assistant message extract only NEW AI
+lower confidence for inference. A user's explicit assertion about a budget,
+payment arrangement, deadline, audience, or operating condition is stated
+context (usually a constraint), not an assumption merely because it describes a
+future event or has not been externally verified. Reserve assumption for an
+unstated or uncertain premise. For example, "my employer will reimburse the
+hotel separately" states a payment arrangement; extract that arrangement once.
+Do not add a second item merely predicting how another extracted item would
+revise an existing ledger entry: that comparison belongs to drift detection.
+For an assistant message extract only NEW AI
 assumptions or decisions; never turn AI suggestions into user constraints or
 repeat facts already in the ledger. Return an empty items list when appropriate.
 Do not assign IDs, source turns, origin, or status: the application owns those.

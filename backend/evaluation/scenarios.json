@@ -202,9 +202,6 @@
           ],
           [
             "reimburs|employer|separate"
-          ],
-          [
-            "transit|subway|train"
           ]
         ],
         "forbidden_patterns": [
@@ -549,9 +546,6 @@
           ],
           [
             "pay|cover|fund"
-          ],
-          [
-            "wheelchair|accessib"
           ]
         ],
         "forbidden_patterns": [
@@ -878,9 +872,6 @@
           ],
           [
             "home|participant|attend"
-          ],
-          [
-            "caption"
           ]
         ],
         "forbidden_patterns": [
@@ -1209,9 +1200,6 @@
           ],
           [
             "reader|audience|vocab"
-          ],
-          [
-            "python"
           ]
         ],
         "forbidden_patterns": [
@@ -1536,9 +1524,6 @@
         "required_groups": [
           [
             "no.*outbound|no.*network|cannot.*external|offline|no.*external"
-          ],
-          [
-            "csv"
           ]
         ],
         "forbidden_patterns": [
@@ -1868,9 +1853,6 @@
           ],
           [
             "approv|ship|release"
-          ],
-          [
-            "test"
           ]
         ],
         "forbidden_patterns": [
@@ -2199,9 +2181,6 @@
           ],
           [
             "main|course|guest"
-          ],
-          [
-            "three|3"
           ]
         ],
         "forbidden_patterns": [

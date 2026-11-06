@@ -96,7 +96,10 @@ def main(argv=None):
                 parser.error("Live evaluation requires CONTEXTCOMPASS_ENGINE=llm")
             metadata = engine_metadata(engine)
             try:
-                predictions = [predict(case, engine.intelligence) for case in cases]
+                predictions = []
+                for index, case in enumerate(cases, start=1):
+                    print(f"[{index}/{len(cases)}] {case.id}", flush=True)
+                    predictions.append(predict(case, engine.intelligence))
             finally:
                 engine.intelligence.extractor.llm.client.close()
         else:

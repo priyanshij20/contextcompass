@@ -145,6 +145,10 @@ The versioned dataset in `backend/evaluation/scenarios.json` contains **28 synth
 
 Each case supplies a fixed history and context ledger, labels for extracted atoms and drift targets, a fixed assistant output with expected dependencies, and an optional repair rubric. These are draft annotations intended for human review, not validated research ground truth.
 
+Repair rubrics preserve unchanged content present in the selected output. Scoped follow-up outputs are not required to repeat unrelated material from a broader earlier answer.
+
+These development cases also guide prompt changes. Use a separate held-out scenario set for final model-performance claims.
+
 From `backend`, validate the complete dataset **without credentials or network access**:
 
 ```bash

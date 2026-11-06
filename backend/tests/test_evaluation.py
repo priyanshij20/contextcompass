@@ -55,6 +55,15 @@ class EvaluationTests(unittest.TestCase):
         self.assertTrue(result['repair']['forbidden_matches'])
         self.assertFalse(result['repair']['passed'])
 
+    def test_scoped_repair_does_not_have_to_repeat_unrelated_prior_content(self):
+        case = next(s for s in load_scenarios() if s.id == 'travel_budget_implicit_revision')
+        result = score(case, {'repair': 'The employer reimburses the hotel separately, outside the $1000 personal budget.'})
+        self.assertTrue(result['repair']['passed'])
+        # The original, broader output contains transit advice that must be
+        # preserved when repairing that output rather than the scoped follow-up.
+        broader = load_scenarios()[0]
+        self.assertFalse(score(broader, {'repair': 'The trip budget is now $1500.'})['repair']['passed'])
+
     def test_scoring_saved_predictions_is_offline_and_checks_dataset_hash(self):
         cases = load_scenarios()
         data = {'dataset_sha256': hashlib.sha256(DATASET.read_bytes()).hexdigest(),
