@@ -5,12 +5,12 @@ from contextlib import asynccontextmanager
 import os
 from pathlib import Path
 import sqlite3
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .config import create_engine
 from .engine import WorkflowError
 from .intelligence.provider import IntelligenceError
-from .models import ActionResponse, AppState, MessageRequest
+from .models import ActionResponse, AppState, MessageRequest, StudyCondition
 from .sessions import SessionRegistry
 from .storage import SessionStore, StorageConflict
 
@@ -99,11 +99,18 @@ def repair_dependency(dep_id: str, request: Request):
 class SessionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     participant_id: str | None = Field(default=None, max_length=80)
+    scenario_id: str | None = Field(default=None, max_length=80)
+    condition: StudyCondition = StudyCondition.full
+
+    @field_validator("participant_id", "scenario_id")
+    @classmethod
+    def normalize_study_id(cls, value):
+        return (value.strip() or None) if value is not None else None
 
 
 @app.post("/api/sessions", status_code=201)
 def create_session(body: SessionRequest):
-    return registry.create(body.participant_id)
+    return registry.create(body.participant_id, body.condition, body.scenario_id)
 
 
 @app.get("/api/sessions/{session_id}")

@@ -5,6 +5,12 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
+class StudyCondition(str, Enum):
+    chat = "chat"
+    ledger = "ledger"
+    full = "full"
+
+
 class ContextKind(str, Enum):
     goal = "goal"
     constraint = "constraint"

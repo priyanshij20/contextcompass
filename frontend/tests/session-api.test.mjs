@@ -58,3 +58,38 @@ test('missing session is reported and new session explicitly recovers',async t=>
   await api.newSession()
   assert.equal(values.get('contextcompass.session'),'new_id')
 })
+
+test('opening setup without a saved session does not create one automatically',async t=>{
+  browser(t)
+  globalThis.fetch=async()=>{throw new Error('Unexpected request before assignment')}
+  const {api}=await fresh()
+  assert.equal(await api.sessionInfo(),null)
+})
+
+test('launch posts assignment and IDs, and resume reads their metadata',async t=>{
+  const values=browser(t)
+  const session={id:'assigned',participant_id:'P001',metadata:{condition:'ledger',scenario_id:'task-a'}}
+  globalThis.fetch=async(url,options)=>{
+    if(url.endsWith('/sessions')){
+      assert.deepEqual(JSON.parse(options.body),{condition:'ledger',participant_id:'P001',scenario_id:'task-a'})
+      return response(session,201)
+    }
+    if(url.endsWith('/sessions/assigned'))return response(session)
+    assert.equal(options.headers['X-ContextCompass-Session'],'assigned')
+    return response({messages:[],context:[],dependencies:[],drift_events:[]})
+  }
+  const {api}=await fresh()
+  const launched=await api.launchSession({condition:'ledger',participant_id:'P001',scenario_id:'task-a'})
+  assert.deepEqual(launched.session,session)
+  assert.equal(values.get('contextcompass.session'),'assigned')
+  assert.deepEqual(await api.sessionInfo(),session)
+})
+
+test('failed launch leaves the current selection and resume URL intact',async t=>{
+  const values=browser(t,'http://localhost:5173/?session=original','original')
+  globalThis.fetch=async(url)=>url.endsWith('/sessions') ? response({id:'failed_new'},201) : response({detail:'Unavailable'},503)
+  const {api}=await fresh()
+  await assert.rejects(api.launchSession({condition:'chat'}),/Unavailable/)
+  assert.equal(values.get('contextcompass.session'),'original')
+  assert.equal(new URL(window.location.href).searchParams.get('session'),'original')
+})

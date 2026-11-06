@@ -1,7 +1,7 @@
 """Generate ordinary answers and selective repairs using the reviewed ledger."""
 from __future__ import annotations
 
-from ..models import AppState, Dependency
+from ..models import AppState, Dependency, Message
 from .provider import StructuredLLM
 from .schemas import AssistantReply
 
@@ -24,6 +24,16 @@ answers. If another assumption remains questionable, qualify it rather than
 treating its proposal as accepted. Return the repaired answer itself.
 """
 
+ORDINARY_CHAT_INSTRUCTIONS = """
+Help the user with their latest request using the supplied conversation history.
+Respect explicit corrections and changes, preserve still-valid requirements,
+and ask for clarification when necessary. Distinguish user facts from your own
+assumptions. Do not invent user preferences, numerical constraints, or decisions.
+The user has an ordinary chat interface. Do not refer to a context ledger,
+automated drift alerts, context review dialogs, impact cards, or repair controls.
+Respond directly to the user's task without describing internal analysis.
+"""
+
 
 class ConversationAssistant:
     def __init__(self, llm: StructuredLLM) -> None:
@@ -33,6 +43,15 @@ class ConversationAssistant:
         return self.llm.generate(
             task="assistant_reply", instructions=INSTRUCTIONS,
             payload=state.model_dump(mode="json"), response_model=AssistantReply,
+        ).text
+
+    def reply_chat(self, messages: list[Message]) -> str:
+        # Identical generation inputs for chat and ledger baselines. Extracted
+        # ledger items never feed back into this reply policy.
+        return self.llm.generate(
+            task="assistant_reply", instructions=ORDINARY_CHAT_INSTRUCTIONS,
+            payload={"messages": [{"role": m.role, "text": m.text} for m in messages]},
+            response_model=AssistantReply,
         ).text
 
     def repair(self, state: AppState, dependency: Dependency) -> str:

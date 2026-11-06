@@ -11,12 +11,13 @@ from .intelligence import Intelligence
 from .intelligence import assistant, dependencies, drift, extraction
 from .intelligence.provider import DATA_BOUNDARY
 from .intelligence.schemas import ExtractionResult, DriftResult, TraceResult, AssistantReply
-from .models import AppState
+from .models import AppState, StudyCondition
 from .storage import SessionStore
 
 
 def prompt_version() -> str:
-    content = {"prompts": [m.INSTRUCTIONS for m in [assistant, dependencies, drift, extraction]] + [assistant.REPAIR_INSTRUCTIONS],
+    content = {"prompts": [m.INSTRUCTIONS for m in [assistant, dependencies, drift, extraction]] +
+               [assistant.REPAIR_INSTRUCTIONS, assistant.ORDINARY_CHAT_INSTRUCTIONS],
                "boundary": DATA_BOUNDARY,
                "schemas": [m.model_json_schema() for m in [ExtractionResult, DriftResult, TraceResult, AssistantReply]]}
     return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
@@ -56,7 +57,9 @@ def engine_metadata(engine) -> dict:
         sdk_version = version(package) if package else None
     except PackageNotFoundError:
         sdk_version = None
-    return {"condition": "full", "provider": provider, "model": model, "sdk_version": sdk_version,
+    return {"condition": engine.condition.value, "scenario_id": engine._scenario_id,
+            "reply_policy": "review_aware" if engine.condition == StudyCondition.full else "ordinary_chat",
+            "provider": provider, "model": model, "sdk_version": sdk_version,
             "prompt_version": prompt_version()}
 
 
@@ -77,6 +80,8 @@ class SessionRegistry:
             self.engines["default"] = default_engine
 
     def _attach(self, engine, saved):
+        engine._condition = StudyCondition(saved["metadata"].get("condition", "full"))
+        engine._scenario_id = saved["metadata"].get("scenario_id")
         engine.state = AppState.model_validate(saved["state"])
         engine.turn = saved["internal"]["turn"]
         engine._proposal_confidence = saved["internal"]["proposal_confidence"]
@@ -88,9 +93,11 @@ class SessionRegistry:
             engine._recorder = RecordingLLM(llm.delegate if isinstance(llm, RecordingLLM) else llm)
             engine.intelligence = Intelligence(engine._recorder)
 
-    def create(self, participant_id=None):
+    def create(self, participant_id=None, condition=StudyCondition.full, scenario_id=None):
         with self.lock:
             engine = self.engine_factory()
+            engine._condition = StudyCondition(condition)
+            engine._scenario_id = scenario_id
             saved = self.store.create(engine_metadata(engine), participant_id=participant_id)
             self._attach(engine, saved)
             self.engines[saved["id"]] = engine
@@ -112,4 +119,6 @@ class SessionRegistry:
 
     def info(self, session_id):
         saved = self.store.load(session_id)
+        saved["metadata"].setdefault("condition", "full")
+        saved["metadata"].setdefault("scenario_id", None)
         return {key: saved[key] for key in ["id", "participant_id", "created_at", "updated_at", "version", "metadata"]}

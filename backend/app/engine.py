@@ -18,6 +18,7 @@ from .models import (
     Dependency,
     DriftEvent,
     Message,
+    StudyCondition,
 )
 from .storage import StorageConflict, timestamp
 
@@ -63,7 +64,8 @@ def atomic_action(method):
 class ContextEngine:
     """Owns ledger transitions and user actions in demo and LLM modes."""
 
-    def __init__(self, intelligence: Intelligence | None = None) -> None:
+    def __init__(self, intelligence: Intelligence | None = None,
+                 condition: StudyCondition = StudyCondition.full) -> None:
         self.state = AppState()
         self.turn = 0
         self.intelligence = intelligence
@@ -73,6 +75,12 @@ class ContextEngine:
         self.session_id = None
         self._version = 0
         self._metadata = {}
+        self._condition = StudyCondition(condition)
+        self._scenario_id: str | None = None
+
+    @property
+    def condition(self) -> StudyCondition:
+        return self._condition
 
     def _record(self, action, outcome, started, clock, args, kwargs, **details):
         if self._store:
@@ -110,7 +118,7 @@ class ContextEngine:
             return item
         return None
 
-    def _extract_context(self, msg: Message) -> None:
+    def _extract_context(self, msg: Message, *, detect_drift: bool = True) -> None:
         text = msg.text
         lower = text.lower()
 
@@ -143,7 +151,7 @@ class ContextEngine:
             ))
 
         # Implicit invalidation: employer covers accommodation separately.
-        if ("reimburse" in lower or "cover" in lower or "paid by" in lower) and any(
+        if detect_drift and ("reimburse" in lower or "cover" in lower or "paid by" in lower) and any(
             word in lower for word in ["hotel", "accommodation", "lodging"]
         ):
             prior = self._active_context(ContextKind.constraint, "including accommodation")
@@ -208,13 +216,28 @@ class ContextEngine:
         self._add_message("assistant", reply)
         return reply
 
-    def _extract_llm_context(self, msg: Message) -> None:
+    def _ordinary_demo_reply(self, msg: Message) -> str:
+        text = msg.text.lower()
+        # Use conversation history, not the visible ledger, in both baselines.
+        history = " ".join(m.text.lower() for m in self.state.messages if m.role == "user")
+        reimbursed = "reimburse the hotel separately" in history
+        if "hotel" in text and any(word in text for word in ["choose", "recommend", "kind"]):
+            return ("Choose a hotel near public transit with a flexible cancellation policy. "
+                    + ("Check your employer's reimbursement limits when comparing options." if reimbursed
+                       else "Compare the total cost against your trip budget, leaving room for food and activities."))
+        if any(word in text for word in ["how long", "how many days"]):
+            return "Four days is a reasonable starting point. Consider the number of hotel nights, daily spending, and the activities you want to fit in."
+        if "reimburse" in text and "hotel" in text:
+            return "With the hotel reimbursed separately, you can plan your personal spending separately from lodging. Check whether your employer has a nightly reimbursement limit."
+        return "I can help plan around your requirements. Tell me what you would like to work on next."
+
+    def _extract_llm_context(self, msg: Message, *, detect_drift: bool = True) -> None:
         assert self.intelligence is not None
         candidates = self.intelligence.extractor.extract(
             msg, [m for m in self.state.messages if m.turn < msg.turn], self.state.context,
         ).items
         consumed: set[int] = set()
-        if msg.role == "user":
+        if msg.role == "user" and detect_drift:
             result = self.intelligence.drift_detector.detect(msg, candidates, self.state.context)
             consumed = {m.candidate_index for m in [*result.matches, *result.proposals]}
             for proposal in result.proposals:
@@ -246,6 +269,18 @@ class ContextEngine:
         if not text.strip():
             raise WorkflowError("Message cannot be empty")
         user_msg = self._add_message("user", text.strip())
+        if self.condition != StudyCondition.full:
+            if self.condition == StudyCondition.ledger:
+                if self.intelligence:
+                    self._extract_llm_context(user_msg, detect_drift=False)
+                else:
+                    self._extract_context(user_msg, detect_drift=False)
+            reply_text = (self.intelligence.assistant.reply_chat(self.state.messages)
+                          if self.intelligence else self._ordinary_demo_reply(user_msg))
+            reply = self._add_message("assistant", reply_text)
+            if self.condition == StudyCondition.ledger and self.intelligence:
+                self._extract_llm_context(reply, detect_drift=False)
+            return self.state
         if self.intelligence is None:
             self._extract_context(user_msg)
             self._assistant_reply(user_msg)
@@ -258,6 +293,7 @@ class ContextEngine:
 
     @atomic_action
     def accept_drift(self, event_id: str) -> AppState:
+        self._require_full_condition()
         event = next((e for e in self.state.drift_events if e.id == event_id), None)
         if not event or event.status != "pending":
             return self.state
@@ -277,6 +313,7 @@ class ContextEngine:
 
     @atomic_action
     def dismiss_drift(self, event_id: str) -> AppState:
+        self._require_full_condition()
         event = next((e for e in self.state.drift_events if e.id == event_id), None)
         if event and event.status == "pending":
             event.status = "dismissed"
@@ -287,6 +324,7 @@ class ContextEngine:
 
     @atomic_action
     def repair_dependency(self, dep_id: str) -> AppState:
+        self._require_full_condition()
         dep = next((d for d in self.state.dependencies if d.id == dep_id), None)
         if not dep or dep.repaired:
             return self.state
@@ -323,3 +361,7 @@ class ContextEngine:
             )
         self._add_message("assistant", text)
         return self.state
+
+    def _require_full_condition(self) -> None:
+        if self.condition != StudyCondition.full:
+            raise WorkflowError("Context review and selective repair are available only in full ContextCompass sessions")

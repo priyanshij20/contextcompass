@@ -178,7 +178,7 @@ Reports include dataset SHA-256, configured provider/model, prompt/schema finger
 
 ## Persistent sessions and experiment logs
 
-The browser remembers an opaque session ID, includes it in requests, and places a resume link in the URL. A browser profile without a saved ID gets a new record; tabs and browser restarts resume the saved conversation. Use **New session** for each participant or independent task: it creates an empty conversation while preserving the previous one. **Reset demo** clears the current conversation but retains its experiment history. **Export session** downloads the complete event/checkpoint JSON for the active session.
+The browser remembers an opaque session ID, includes it in requests, and places a resume link in the URL. A browser profile without a saved ID opens the session-launch screen; tabs and browser restarts resume the saved conversation and its assigned condition. **New session** opens setup without changing the current session until **Start session** succeeds. Use it for each participant or independent task. **Reset conversation** clears the current conversation while preserving its assignment and experiment history. **Export session** downloads the complete event/checkpoint JSON for the active session.
 
 SQLite saves the public state and internal turn/proposal-confidence data in the same transaction as each action event. Events record message submissions, acceptance/dismissal, repair, reset, no-ops, and failures, with UTC timestamps, action/inference durations, structured inference results, configured model ID, and a fingerprint of prompts and schemas. A failed inference saves an error event with unchanged state; a failed database write rolls back the in-memory action. Credentials and provider error bodies are not logged. Do not commit session exports or databases.
 
@@ -186,12 +186,26 @@ Researcher API additions:
 
 | Endpoint | Behavior |
 | --- | --- |
-| `POST /api/sessions` with `{}` or `{"participant_id":"P001"}` | Creates a session; optional pseudonymous participant label |
+| `POST /api/sessions` with `{"condition":"ledger","participant_id":"P001","scenario_id":"task-a"}` | Creates an assigned session; study IDs are optional and `{}` still defaults to full ContextCompass |
 | `GET /api/sessions/{id}` | Session metadata and latest event sequence |
 | `GET /api/sessions/{id}/export` | Download metadata, event log, and all state checkpoints |
 | `GET /api/sessions/{id}/replay/{sequence}` | Read a historical `AppState` without mutating the live session or calling a model |
 
 Existing state/message/review/repair routes accept `X-ContextCompass-Session: {id}`; calls without a header use the backward-compatible `default` session. Sequence zero is the initial checkpoint. An imported legacy snapshot is labeled `session_imported`; actions before that import cannot be reconstructed. Session records are independent, but session IDs are not an authentication system. This remains a local pilot prototype; use one backend worker. Version checks reject conflicting writes rather than overwriting another process's work.
+
+## Study conditions
+
+The launch screen accepts a condition, an optional pseudonymous participant ID, and an optional scenario ID. These assignments are fixed at creation, survive reset/restart, and are included in session exports and action metadata. A scenario ID is a researcher label; it does not inject a script or assign stimuli automatically. Existing sessions without condition metadata resume as `full`.
+
+| Condition | Interface | Backend behavior |
+| --- | --- | --- |
+| `chat` — Conventional chat | Conversation only | Ordinary reply generation; no context extraction, drift detection, or dependency tracing |
+| `ledger` — Ledger baseline | Conversation and context/provenance ledger | Ordinary reply generation plus user/AI context extraction; no drift detection, impact analysis, or repair |
+| `full` — Full ContextCompass | Ledger, drift review, downstream impact, selective repair | Existing review-aware context, drift, tracing, and repair workflow |
+
+Chat and ledger use the exact same ordinary reply prompt and role/text history payload. Extracted ledger items do not feed back into baseline replies. The ledger baseline accumulates entries with source turns and does not automatically classify or supersede old entries when requirements change. Full ContextCompass uses the existing review-aware generation policy to honor accepted/dismissed changes. The full treatment therefore evaluates the combined review/state-management workflow, not solely the visibility of a widget.
+
+The server rejects accept/dismiss/repair requests for both baseline conditions with HTTP 409, including direct API requests. There is no endpoint for changing an existing session's condition. All conditions use the centrally configured model/provider; the session form cannot override them. Keep that configuration fixed across a study cohort, and provide equivalent task instructions yourself. Deterministic mode supports interface pilots; it is not a model-performance comparison. See [the draft study protocol](docs/study_protocol.md) for condition verification, annotation guidelines, and remaining study preparation.
 
 ## Verification
 
@@ -209,17 +223,17 @@ npm test
 npm run build
 ```
 
-Frontend tests use Node's built-in TypeScript stripping and test runner, verified with Node 24. They check grouping by answer, excluding later review replies, accepted/pending/dismissed changes, and keeping other outputs visible after one repair.
+Frontend tests use Node's built-in TypeScript stripping and test runner, verified with Node 24. They check grouping by answer, excluding later review replies, launch/resume metadata, failed-launch recovery, condition capabilities, and keeping other outputs visible after one repair.
 
 Tests run offline without credentials. They cover the seeded deterministic scenario, a non-travel LLM workflow, AI provenance across accepted revisions, equivalent and compatible context, pending/accepted/dismissed transitions, scoped transitive dependencies, discussion versus reliance, selective repair of multiple stale assumptions on one answer, rollback, invalid evidence/references, provider selection, and the unchanged API contract. Transport tests exercise the real OpenAI and Anthropic SDKs against mocked HTTP responses, including structured schemas, refusals, timeouts, and incomplete responses. Claude tests also verify that confidence bounds are enforced after schema transformation. These tests verify integration behavior; they do not measure a live model's semantic accuracy.
 
 ## Research limitations and next milestone
 
-State and interaction logs now survive backend restarts in SQLite. Participant/session records, export, and checkpoint replay are available. Experiment metadata currently records the full ContextCompass condition; conventional-chat and ledger-only study conditions still need implementation and a study protocol.
+State and interaction logs survive backend restarts in SQLite. Participant/session records, export, checkpoint replay, and the three fixed study conditions are available. Assignment is manual; randomized allocation, counterbalancing, task-completion markers, and post-task questionnaires are not implemented yet.
 
 LLM calls send conversation and ledger data to the selected provider. OpenAI requests include `store=False`; Claude requests use the Anthropic Messages API. Full relevant history is supplied rather than silently truncated; latency and input size grow with the conversation and can exceed a model's context limit. Dependency analysis is a model judgment about expressed reliance, not access to the model's internal reasoning. Missed extraction or dependency edges can hide downstream impact, and model confidence is not calibrated. Live evaluation should measure explicit and implicit revisions, negation, hypotheticals, scope changes, unrelated additions, and repair quality before using model results as research ground truth.
 
-Next: review the synthetic labels, collect explicitly requested live-model benchmark runs, implement the three study conditions, and use a usability pilot to refine the comparative study.
+Next: adjudicate the development labels, prepare held-out participant tasks and an assignment protocol, then use a usability pilot to refine the comparative study.
 
 ## Repository workflow
 

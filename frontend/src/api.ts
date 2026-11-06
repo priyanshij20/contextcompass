@@ -1,4 +1,4 @@
-import type { AppState } from './types'
+import type { AppState, SessionInfo, SessionOptions } from './types'
 const API='http://localhost:8000/api'
 const SESSION_KEY='contextcompass.session'
 let sessionPromise:Promise<string>|null=null
@@ -31,12 +31,20 @@ async function request(path:string, options?:RequestInit):Promise<AppState>{
   const data=await raw(path,options,await ensureSession())
   return data.state ?? data
 }
+async function launchSession(options:SessionOptions={}):Promise<{session:SessionInfo;state:AppState}>{
+  const session:SessionInfo=await raw('/sessions',{method:'POST',body:JSON.stringify(options)})
+  // Commit the browser's selection only once the new session can be loaded.
+  const state:AppState=await raw('/state',undefined,session.id)
+  saveSession(session.id)
+  return {session,state}
+}
 export const api={
-  newSession:async()=>{
-    const session=await raw('/sessions',{method:'POST',body:JSON.stringify({})})
-    saveSession(session.id)
-    return request('/state')
+  sessionInfo:async():Promise<SessionInfo|null>=>{
+    const id=new URLSearchParams(window.location.search).get('session') ?? localStorage.getItem(SESSION_KEY)
+    return id ? raw(`/sessions/${encodeURIComponent(id)}`) : null
   },
+  launchSession,
+  newSession:async(options:SessionOptions={})=>(await launchSession(options)).state,
   exportSession:async()=>{
     const id=await ensureSession()
     const data=await raw(`/sessions/${encodeURIComponent(id)}/export`)

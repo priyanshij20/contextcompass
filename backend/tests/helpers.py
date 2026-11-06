@@ -6,12 +6,14 @@ class ScriptedLLM:
     def __init__(self):
         self.steps = deque()
         self.calls = []
+        self.instructions = []
 
     def add(self, task, result):
         self.steps.append((task, result))
 
     def generate(self, *, task, instructions, payload, response_model):
         self.calls.append((task, payload))
+        self.instructions.append(instructions)
         expected, result = self.steps.popleft()
         assert expected == task, (expected, task)
         if isinstance(result, Exception):
