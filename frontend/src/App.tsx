@@ -22,17 +22,18 @@ function ContextCard({item}:{item:ContextItem}){
 export default function App(){
   const [state,setState]=useState<AppState>(empty)
   const [input,setInput]=useState('')
-  const [loading,setLoading]=useState(false)
+  const [loading,setLoading]=useState(true)
   const [error,setError]=useState('')
   const pending=state.drift_events.find(e=>e.status==='pending')
   const impacted=useMemo(()=>groupImpactedOutputs(state),[state])
 
-  useEffect(()=>{api.state().then(setState).catch(e=>setError(e instanceof Error ? e.message : 'Unable to load conversation'))},[])
+  useEffect(()=>{api.state().then(setState).catch(e=>setError(e instanceof Error ? e.message : 'Unable to load conversation')).finally(()=>setLoading(false))},[])
   async function send(text=input){ if(!text.trim()||loading)return; setLoading(true); setError(''); try{setState(await api.message(text)); setInput('')} catch(e){setError(e instanceof Error ? e.message : 'Unable to send message')} finally{setLoading(false)} }
   async function action(fn:()=>Promise<AppState>){if(loading)return;setLoading(true);setError('');try{setState(await fn())}catch(e){setError(e instanceof Error ? e.message : 'Unable to complete action')}finally{setLoading(false)}}
+  async function exportSession(){if(loading)return;setLoading(true);setError('');try{await api.exportSession()}catch(e){setError(e instanceof Error ? e.message : 'Unable to export session')}finally{setLoading(false)}}
 
   return <div className="app-shell">
-    <header><div><h1>ContextCompass</h1><p>Detecting and repairing assumption drift in long-form AI conversations</p></div><button className="ghost" disabled={loading} onClick={()=>action(api.reset)}>Reset demo</button></header>
+    <header><div><h1>ContextCompass</h1><p>Detecting and repairing assumption drift in long-form AI conversations</p></div><div className="session-actions"><button className="ghost" disabled={loading} onClick={()=>action(api.newSession)}>New session</button><button className="ghost" disabled={loading} onClick={exportSession}>Export session</button><button className="ghost" disabled={loading} onClick={()=>action(api.reset)}>Reset demo</button></div></header>
     <main>
       <section className="chat-panel">
         <div className="panel-title"><span>Conversation</span><span className="badge">Prototype condition: Full ContextCompass</span></div>

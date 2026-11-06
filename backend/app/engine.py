@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import re
+import logging
+import sqlite3
+from time import perf_counter
 from functools import wraps
 from threading import RLock
 from uuid import uuid4
@@ -16,6 +19,7 @@ from .models import (
     DriftEvent,
     Message,
 )
+from .storage import StorageConflict, timestamp
 
 
 def uid(prefix: str) -> str:
@@ -33,12 +37,25 @@ def atomic_action(method):
         with self._lock:
             previous, turn = self.state, self.turn
             confidence = self._proposal_confidence.copy()
+            started, clock = timestamp(), perf_counter()
+            if self._recorder:
+                self._recorder.calls.clear()
             self.state = previous.model_copy(deep=True)
             try:
-                return method(self, *args, **kwargs)
-            except Exception:
+                result = method(self, *args, **kwargs)
+                self._record(method.__name__, "noop" if self.state == previous else "success",
+                             started, clock, args, kwargs)
+                return result
+            except Exception as exc:
                 self.state, self.turn = previous, turn
                 self._proposal_confidence = confidence
+                # Storage failures must not create a second conflicting write.
+                if self._store and not isinstance(exc, (StorageConflict, sqlite3.Error)):
+                    try:
+                        self._record(method.__name__, "error", started, clock, args, kwargs,
+                                     error_type=type(exc).__name__)
+                    except Exception:
+                        logging.getLogger(__name__).warning("Could not record failed session action")
                 raise
     return run
 
@@ -52,6 +69,20 @@ class ContextEngine:
         self.intelligence = intelligence
         self._lock = RLock()
         self._proposal_confidence: dict[str, float] = {}
+        self._store = self._recorder = None
+        self.session_id = None
+        self._version = 0
+        self._metadata = {}
+
+    def _record(self, action, outcome, started, clock, args, kwargs, **details):
+        if self._store:
+            self._version = self._store.record(self.session_id, self._version,
+                action=action, outcome=outcome, started_at=started,
+                duration_ms=(perf_counter() - clock) * 1000,
+                arguments={"args": args, "kwargs": kwargs},
+                details={**details, "inference": list(self._recorder.calls) if self._recorder else []},
+                state=self.state, internal={"turn": self.turn, "proposal_confidence": self._proposal_confidence},
+                metadata=self._metadata)
 
     def snapshot(self) -> AppState:
         with self._lock:

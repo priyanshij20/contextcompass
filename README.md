@@ -21,6 +21,7 @@ React + TypeScript
        v
 FastAPI REST API
        |
+       +-- SQLite session checkpoints + experiment events
        +-- Context ledger
        +-- Drift proposals + user review
        +-- Dependency graph
@@ -104,7 +105,7 @@ OPENAI_MODEL=your-openai-model-id
 
 Choose a model supporting the Responses API and Structured Outputs. The OpenAI adapter uses Pydantic `responses.parse`, following the [official OpenAI Structured Outputs documentation](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses).
 
-No model ID is hardcoded. Credentials stay on the backend; `.env` is ignored by Git. The example file selects Anthropic, while an unset provider defaults to OpenAI to preserve existing configurations. Only the selected provider's credentials are required; the application never falls back to another provider. Environment files are loaded by Uvicorn only when `--env-file` is supplied. Restart the backend after changing provider settings; switching modes starts a fresh in-memory session.
+No model ID is hardcoded. Credentials stay on the backend; `.env` is ignored by Git. The example file selects Anthropic, while an unset provider defaults to OpenAI to preserve existing configurations. Only the selected provider's credentials are required; the application never falls back to another provider. Environment files are loaded by Uvicorn only when `--env-file` is supplied. Restart the backend after changing provider settings. Existing sessions resume from SQLite; use **New session** when comparing different models or modes.
 
 | Setting | Purpose | Default |
 | --- | --- | --- |
@@ -116,6 +117,7 @@ No model ID is hardcoded. Credentials stay on the backend; `.env` is ignored by 
 | `OPENAI_MODEL` | Structured-output model ID; required for OpenAI LLM mode | unset |
 | `CONTEXTCOMPASS_LLM_TIMEOUT_SECONDS` | Timeout per provider request, with at most one SDK retry | `60` |
 | `CONTEXTCOMPASS_LLM_MAX_OUTPUT_TOKENS` | Output limit per inference call | `4096` |
+| `CONTEXTCOMPASS_DB_PATH` | SQLite checkpoint/event database | `backend/data/contextcompass.sqlite3` |
 
 LLM mode fails explicitly on missing configuration, refused/incomplete model output, invalid evidence, or invalid references. It never silently switches to deterministic results. Failed actions roll back messages, turns, ledger updates, and dependency changes; the UI displays a retryable error and retains the typed input.
 
@@ -136,6 +138,56 @@ Accepting a revision preserves the context item's original user/AI authorship. I
 The impact panel groups all affected context items into one card per assistant answer, with a link back to the original answer and one regeneration action. It lists answers produced before each accepted change's trigger turn. Later change-review explanations remain in the conversation rather than appearing as earlier outputs to repair. The repair endpoint enforces the same temporal rule.
 
 The public `AppState`, `ContextItem`, `DriftEvent`, and `Dependency` shapes and all endpoint paths remain unchanged. Existing recorded dependencies are not retrospectively reclassified when inference prompts change; start a fresh scenario to evaluate the updated tracing rules.
+
+## Synthetic evaluation benchmark
+
+The versioned dataset in `backend/evaluation/scenarios.json` contains **28 synthetic scenarios across seven domains**, with 14 revisions and 14 cases without drift. It covers travel/event budgets, workshop format, writing audience, software deployment, release timelines, and menu preferences. Cases include explicit/implicit revisions, hypothetical changes, negation, quoted claims, unrelated additions, and selective reuse of a prior answer.
+
+Each case supplies a fixed history and context ledger, labels for extracted atoms and drift targets, a fixed assistant output with expected dependencies, and an optional repair rubric. These are draft annotations intended for human review, not validated research ground truth.
+
+From `backend`, validate the complete dataset **without credentials or network access**:
+
+```bash
+.venv/bin/python -m evaluation
+```
+
+To explicitly run one synthetic case against the model configured in `.env`:
+
+```bash
+.venv/bin/python -m evaluation --mode live --allow-network --env-file .env \
+  --scenario travel_budget_implicit_revision \
+  --output evaluation/results/claude-first-run.json
+```
+
+Omit `--scenario` to evaluate all 28 cases. Live mode makes multiple model requests per case; it is never part of routine tests. It calls the real extraction, drift, tracing, and repair modules against controlled fixture inputs. Dependency analysis uses fixed outputs, and repair uses an accepted gold update, so component scores are separate from end-to-end conversation success.
+
+Re-score a saved report without any API calls:
+
+```bash
+.venv/bin/python -m evaluation --mode replay \
+  --predictions evaluation/results/claude-first-run.json \
+  --scenario travel_budget_implicit_revision \
+  --output evaluation/results/rescored.json
+```
+
+Reports include dataset SHA-256, configured provider/model, prompt/schema fingerprint, raw structured predictions, stage durations/errors, extraction/drift/dependency TP/FP/FN and micro precision/recall/F1, and repair-rubric results. Undefined metrics are `null`. Extraction uses one-to-one matching against labeled concept patterns; drift and dependency scores compare fixture context IDs. Repairs check required concepts and forbidden assertions. Lexical checks can misjudge paraphrases or qualified statements: inspect the saved outputs and adjudicate semantic correctness manually before drawing research conclusions. Generated reports are ignored by Git.
+
+## Persistent sessions and experiment logs
+
+The browser remembers an opaque session ID, includes it in requests, and places a resume link in the URL. A browser profile without a saved ID gets a new record; tabs and browser restarts resume the saved conversation. Use **New session** for each participant or independent task: it creates an empty conversation while preserving the previous one. **Reset demo** clears the current conversation but retains its experiment history. **Export session** downloads the complete event/checkpoint JSON for the active session.
+
+SQLite saves the public state and internal turn/proposal-confidence data in the same transaction as each action event. Events record message submissions, acceptance/dismissal, repair, reset, no-ops, and failures, with UTC timestamps, action/inference durations, structured inference results, configured model ID, and a fingerprint of prompts and schemas. A failed inference saves an error event with unchanged state; a failed database write rolls back the in-memory action. Credentials and provider error bodies are not logged. Do not commit session exports or databases.
+
+Researcher API additions:
+
+| Endpoint | Behavior |
+| --- | --- |
+| `POST /api/sessions` with `{}` or `{"participant_id":"P001"}` | Creates a session; optional pseudonymous participant label |
+| `GET /api/sessions/{id}` | Session metadata and latest event sequence |
+| `GET /api/sessions/{id}/export` | Download metadata, event log, and all state checkpoints |
+| `GET /api/sessions/{id}/replay/{sequence}` | Read a historical `AppState` without mutating the live session or calling a model |
+
+Existing state/message/review/repair routes accept `X-ContextCompass-Session: {id}`; calls without a header use the backward-compatible `default` session. Sequence zero is the initial checkpoint. An imported legacy snapshot is labeled `session_imported`; actions before that import cannot be reconstructed. Session records are independent, but session IDs are not an authentication system. This remains a local pilot prototype; use one backend worker. Version checks reject conflicting writes rather than overwriting another process's work.
 
 ## Verification
 
@@ -159,11 +211,11 @@ Tests run offline without credentials. They cover the seeded deterministic scena
 
 ## Research limitations and next milestone
 
-State is still in memory and shared by one backend process, matching the starter. Mutations are serialized within that process; use one worker for a pilot. Restart/reset discards the session. There is no participant isolation or database yet.
+State and interaction logs now survive backend restarts in SQLite. Participant/session records, export, and checkpoint replay are available. Experiment metadata currently records the full ContextCompass condition; conventional-chat and ledger-only study conditions still need implementation and a study protocol.
 
 LLM calls send conversation and ledger data to the selected provider. OpenAI requests include `store=False`; Claude requests use the Anthropic Messages API. Full relevant history is supplied rather than silently truncated; latency and input size grow with the conversation and can exceed a model's context limit. Dependency analysis is a model judgment about expressed reliance, not access to the model's internal reasoning. Missed extraction or dependency edges can hide downstream impact, and model confidence is not calibrated. Live evaluation should measure explicit and implicit revisions, negation, hypotheticals, scope changes, unrelated additions, and repair quality before using model results as research ground truth.
 
-Next: add labeled model evaluations, session persistence and participant isolation, then a study-mode switch for conventional chat, an assumption-ledger baseline, and full ContextCompass.
+Next: review the synthetic labels, collect explicitly requested live-model benchmark runs, implement the three study conditions, and use a usability pilot to refine the comparative study.
 
 ## Repository workflow
 

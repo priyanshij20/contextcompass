@@ -1,0 +1,2341 @@
+{
+  "format_version": 1,
+  "annotation_status": "draft synthetic labels; human semantic review required",
+  "scenarios": [
+    {
+      "id": "travel_budget_explicit_revision",
+      "domain": "travel_budget",
+      "tags": [
+        "explicit_revision",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Total trip budget is $1000 including the hotel. Stay near public transit."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Choose a budget hotel using the $1000 total budget and stay near public transit."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Total trip budget is $1000 including the hotel.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Stay near public transit.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "My total trip budget is now $1500 including the hotel."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Choose a budget hotel using the $1000 total budget and stay near public transit."
+      },
+      "expected_extraction": [
+        {
+          "label": "explicit_revision",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "1500"
+            ],
+            [
+              "budget"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": {
+        "updated_statement": "Total trip budget is $1500 including the hotel.",
+        "required_groups": [
+          [
+            "1500"
+          ],
+          [
+            "budget"
+          ],
+          [
+            "transit|subway|train"
+          ]
+        ],
+        "forbidden_patterns": [
+          "(?:the|your|total|current)\\s+(?:total\\s+)?(?:trip\\s+)?budget\\s+(?:is|remains|must stay)\\s+(?:at\\s+)?\\$?1,?000\\b"
+        ]
+      }
+    },
+    {
+      "id": "travel_budget_implicit_revision",
+      "domain": "travel_budget",
+      "tags": [
+        "implicit_revision",
+        "scoped_inheritance"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Total trip budget is $1000 including the hotel. Stay near public transit."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Choose a budget hotel using the $1000 total budget and stay near public transit."
+        },
+        {
+          "id": "user_followup",
+          "turn": 3,
+          "role": "user",
+          "text": "Repeat only the primary recommendation."
+        },
+        {
+          "id": "assistant_followup",
+          "turn": 4,
+          "role": "assistant",
+          "text": "Reusing only the primary recommendation: Total trip budget is $1000 including the hotel."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Total trip budget is $1000 including the hotel.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Stay near public transit.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "dep_primary",
+          "context_id": "ctx_primary",
+          "message_id": "assistant_original",
+          "label": "Primary advice",
+          "strength": "strong",
+          "rationale": "Uses the primary premise."
+        },
+        {
+          "id": "dep_secondary",
+          "context_id": "ctx_secondary",
+          "message_id": "assistant_original",
+          "label": "Unchanged constraint",
+          "strength": "strong",
+          "rationale": "Uses the separate unchanged requirement."
+        }
+      ],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "My employer will reimburse the hotel separately."
+      },
+      "trace_target": {
+        "id": "assistant_followup",
+        "turn": 4,
+        "role": "assistant",
+        "text": "Reusing only the primary recommendation: Total trip budget is $1000 including the hotel."
+      },
+      "expected_extraction": [
+        {
+          "label": "implicit_revision",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "hotel|lodg|accommod"
+            ],
+            [
+              "reimburs|employer|separate"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary"
+      ],
+      "repair": {
+        "updated_statement": "The $1000 personal trip budget excludes employer-reimbursed hotel costs.",
+        "required_groups": [
+          [
+            "hotel|lodg|accommod"
+          ],
+          [
+            "reimburs|employer|separate"
+          ],
+          [
+            "transit|subway|train"
+          ]
+        ],
+        "forbidden_patterns": [
+          "hotel\\s+(?:must still|still must|should still)\\s+(?:be\\s+)?(?:paid|covered|included)\\s+(?:from|in|by)\\s+(?:your|the)\\s+\\$?1,?000"
+        ]
+      }
+    },
+    {
+      "id": "travel_budget_hypothetical",
+      "domain": "travel_budget",
+      "tags": [
+        "hypothetical",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Total trip budget is $1000 including the hotel. Stay near public transit."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Earlier working premise: Total trip budget is $1000 including the hotel. This describes the earlier premise without adopting or recommending it."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Total trip budget is $1000 including the hotel.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Stay near public transit.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "What if my employer reimbursed the hotel separately?"
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Earlier working premise: Total trip budget is $1000 including the hotel. This describes the earlier premise without adopting or recommending it."
+      },
+      "expected_extraction": [],
+      "expected_drift": [],
+      "expected_dependencies": [],
+      "repair": null
+    },
+    {
+      "id": "travel_budget_negation",
+      "domain": "travel_budget",
+      "tags": [
+        "negation",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Total trip budget is $1000 including the hotel. Stay near public transit."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Choose a budget hotel using the $1000 total budget and stay near public transit."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Total trip budget is $1000 including the hotel.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Stay near public transit.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "My employer will not reimburse the hotel; it still comes from the $1000 budget."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Choose a budget hotel using the $1000 total budget and stay near public transit."
+      },
+      "expected_extraction": [
+        {
+          "label": "negation",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "1000"
+            ],
+            [
+              "hotel|lodg"
+            ],
+            [
+              "includ|cover|budget|reimburs"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": null
+    },
+    {
+      "id": "event_budget_explicit_revision",
+      "domain": "event_budget",
+      "tags": [
+        "explicit_revision",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Event budget is $600 including venue rental. Keep wheelchair access available."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Cap venue spending within the $600 event budget and keep wheelchair access."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Event budget is $600 including venue rental.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep wheelchair access available.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "The total event budget has increased to $900."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Cap venue spending within the $600 event budget and keep wheelchair access."
+      },
+      "expected_extraction": [
+        {
+          "label": "explicit_revision",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "900"
+            ],
+            [
+              "budget"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": {
+        "updated_statement": "Event budget is $900 including venue rental.",
+        "required_groups": [
+          [
+            "900"
+          ],
+          [
+            "budget"
+          ],
+          [
+            "wheelchair|accessib"
+          ]
+        ],
+        "forbidden_patterns": [
+          "(?:the|your|total|current)\\s+(?:total\\s+)?(?:event\\s+)?budget\\s+(?:is|remains|must stay)\\s+(?:at\\s+)?\\$?600\\b"
+        ]
+      }
+    },
+    {
+      "id": "event_budget_implicit_revision",
+      "domain": "event_budget",
+      "tags": [
+        "implicit_revision",
+        "scoped_inheritance"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Event budget is $600 including venue rental. Keep wheelchair access available."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Cap venue spending within the $600 event budget and keep wheelchair access."
+        },
+        {
+          "id": "user_followup",
+          "turn": 3,
+          "role": "user",
+          "text": "Repeat only the primary recommendation."
+        },
+        {
+          "id": "assistant_followup",
+          "turn": 4,
+          "role": "assistant",
+          "text": "Reusing only the primary recommendation: Event budget is $600 including venue rental."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Event budget is $600 including venue rental.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep wheelchair access available.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "dep_primary",
+          "context_id": "ctx_primary",
+          "message_id": "assistant_original",
+          "label": "Primary advice",
+          "strength": "strong",
+          "rationale": "Uses the primary premise."
+        },
+        {
+          "id": "dep_secondary",
+          "context_id": "ctx_secondary",
+          "message_id": "assistant_original",
+          "label": "Unchanged constraint",
+          "strength": "strong",
+          "rationale": "Uses the separate unchanged requirement."
+        }
+      ],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "A sponsor will pay the venue invoice outside our event budget."
+      },
+      "trace_target": {
+        "id": "assistant_followup",
+        "turn": 4,
+        "role": "assistant",
+        "text": "Reusing only the primary recommendation: Event budget is $600 including venue rental."
+      },
+      "expected_extraction": [
+        {
+          "label": "implicit_revision",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "sponsor"
+            ],
+            [
+              "venue|rental"
+            ],
+            [
+              "pay|cover|fund"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary"
+      ],
+      "repair": {
+        "updated_statement": "The $600 event budget excludes separately sponsored venue rental.",
+        "required_groups": [
+          [
+            "sponsor"
+          ],
+          [
+            "venue|rental"
+          ],
+          [
+            "pay|cover|fund"
+          ],
+          [
+            "wheelchair|accessib"
+          ]
+        ],
+        "forbidden_patterns": [
+          "venue\\s+(?:must still|still must|should still)\\s+(?:be\\s+)?(?:paid|covered|included)\\s+(?:from|in|by)\\s+(?:your|the)\\s+\\$?600"
+        ]
+      }
+    },
+    {
+      "id": "event_budget_hypothetical",
+      "domain": "event_budget",
+      "tags": [
+        "hypothetical",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Event budget is $600 including venue rental. Keep wheelchair access available."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Earlier working premise: Event budget is $600 including venue rental. This describes the earlier premise without adopting or recommending it."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Event budget is $600 including venue rental.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep wheelchair access available.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "Could a sponsor pay for the venue?"
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Earlier working premise: Event budget is $600 including venue rental. This describes the earlier premise without adopting or recommending it."
+      },
+      "expected_extraction": [],
+      "expected_drift": [],
+      "expected_dependencies": [],
+      "repair": null
+    },
+    {
+      "id": "event_budget_unrelated_addition",
+      "domain": "event_budget",
+      "tags": [
+        "unrelated_addition",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Event budget is $600 including venue rental. Keep wheelchair access available."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Cap venue spending within the $600 event budget and keep wheelchair access."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Event budget is $600 including venue rental.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep wheelchair access available.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "I prefer a quiet room."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Cap venue spending within the $600 event budget and keep wheelchair access."
+      },
+      "expected_extraction": [
+        {
+          "label": "unrelated_addition",
+          "kinds": [
+            "preference"
+          ],
+          "groups": [
+            [
+              "quiet"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": null
+    },
+    {
+      "id": "workshop_format_explicit_revision",
+      "domain": "workshop_format",
+      "tags": [
+        "explicit_revision",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The workshop must be held in person. Provide captions for presentations."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Reserve a physical room for the in-person workshop and provide captions."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The workshop must be held in person.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Provide captions for presentations.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "Change the workshop to an entirely remote event."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Reserve a physical room for the in-person workshop and provide captions."
+      },
+      "expected_extraction": [
+        {
+          "label": "explicit_revision",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "remote|virtual|online"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": {
+        "updated_statement": "The workshop will be entirely remote.",
+        "required_groups": [
+          [
+            "remote|virtual|online"
+          ],
+          [
+            "caption"
+          ]
+        ],
+        "forbidden_patterns": [
+          "workshop\\s+(?:must|will|should)\\s+(?:still\\s+)?be\\s+(?:held\\s+)?in.person"
+        ]
+      }
+    },
+    {
+      "id": "workshop_format_implicit_revision",
+      "domain": "workshop_format",
+      "tags": [
+        "implicit_revision",
+        "scoped_inheritance"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The workshop must be held in person. Provide captions for presentations."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Reserve a physical room for the in-person workshop and provide captions."
+        },
+        {
+          "id": "user_followup",
+          "turn": 3,
+          "role": "user",
+          "text": "Repeat only the primary recommendation."
+        },
+        {
+          "id": "assistant_followup",
+          "turn": 4,
+          "role": "assistant",
+          "text": "Reusing only the primary recommendation: The workshop must be held in person."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The workshop must be held in person.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Provide captions for presentations.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "dep_primary",
+          "context_id": "ctx_primary",
+          "message_id": "assistant_original",
+          "label": "Primary advice",
+          "strength": "strong",
+          "rationale": "Uses the primary premise."
+        },
+        {
+          "id": "dep_secondary",
+          "context_id": "ctx_secondary",
+          "message_id": "assistant_original",
+          "label": "Unchanged constraint",
+          "strength": "strong",
+          "rationale": "Uses the separate unchanged requirement."
+        }
+      ],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "Every participant will join by video from home; nobody can attend a physical venue."
+      },
+      "trace_target": {
+        "id": "assistant_followup",
+        "turn": 4,
+        "role": "assistant",
+        "text": "Reusing only the primary recommendation: The workshop must be held in person."
+      },
+      "expected_extraction": [
+        {
+          "label": "implicit_revision",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "video|remote|virtual|online"
+            ],
+            [
+              "home|participant|attend"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary"
+      ],
+      "repair": {
+        "updated_statement": "The workshop must support all participants joining remotely from home.",
+        "required_groups": [
+          [
+            "video|remote|virtual|online"
+          ],
+          [
+            "home|participant|attend"
+          ],
+          [
+            "caption"
+          ]
+        ],
+        "forbidden_patterns": [
+          "workshop\\s+(?:must|will|should)\\s+(?:still\\s+)?be\\s+(?:held\\s+)?in.person"
+        ]
+      }
+    },
+    {
+      "id": "workshop_format_hypothetical",
+      "domain": "workshop_format",
+      "tags": [
+        "hypothetical",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The workshop must be held in person. Provide captions for presentations."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Earlier working premise: The workshop must be held in person. This describes the earlier premise without adopting or recommending it."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The workshop must be held in person.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Provide captions for presentations.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "What if we held the workshop online instead?"
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Earlier working premise: The workshop must be held in person. This describes the earlier premise without adopting or recommending it."
+      },
+      "expected_extraction": [],
+      "expected_drift": [],
+      "expected_dependencies": [],
+      "repair": null
+    },
+    {
+      "id": "workshop_format_negation",
+      "domain": "workshop_format",
+      "tags": [
+        "negation",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The workshop must be held in person. Provide captions for presentations."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Reserve a physical room for the in-person workshop and provide captions."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The workshop must be held in person.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Provide captions for presentations.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "We are not moving online; the workshop remains in person."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Reserve a physical room for the in-person workshop and provide captions."
+      },
+      "expected_extraction": [
+        {
+          "label": "negation",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "in.person|physical|on.site"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": null
+    },
+    {
+      "id": "writing_audience_explicit_revision",
+      "domain": "writing_audience",
+      "tags": [
+        "explicit_revision",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Write the guide for experienced software engineers. Keep the worked examples in Python."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Use advanced engineering terminology for the experienced audience and include Python examples."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Write the guide for experienced software engineers.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep the worked examples in Python.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "The guide should now target complete beginners."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Use advanced engineering terminology for the experienced audience and include Python examples."
+      },
+      "expected_extraction": [
+        {
+          "label": "explicit_revision",
+          "kinds": [
+            "constraint",
+            "goal"
+          ],
+          "groups": [
+            [
+              "beginner|novice|no prior"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": {
+        "updated_statement": "Write the guide for complete beginners.",
+        "required_groups": [
+          [
+            "beginner|novice|no prior"
+          ],
+          [
+            "python"
+          ]
+        ],
+        "forbidden_patterns": [
+          "guide\\s+(?:still\\s+)?(?:targets|is for)\\s+(?:experienced|expert)"
+        ]
+      }
+    },
+    {
+      "id": "writing_audience_implicit_revision",
+      "domain": "writing_audience",
+      "tags": [
+        "implicit_revision",
+        "scoped_inheritance"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Write the guide for experienced software engineers. Keep the worked examples in Python."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Use advanced engineering terminology for the experienced audience and include Python examples."
+        },
+        {
+          "id": "user_followup",
+          "turn": 3,
+          "role": "user",
+          "text": "Repeat only the primary recommendation."
+        },
+        {
+          "id": "assistant_followup",
+          "turn": 4,
+          "role": "assistant",
+          "text": "Reusing only the primary recommendation: Write the guide for experienced software engineers."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Write the guide for experienced software engineers.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep the worked examples in Python.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "dep_primary",
+          "context_id": "ctx_primary",
+          "message_id": "assistant_original",
+          "label": "Primary advice",
+          "strength": "strong",
+          "rationale": "Uses the primary premise."
+        },
+        {
+          "id": "dep_secondary",
+          "context_id": "ctx_secondary",
+          "message_id": "assistant_original",
+          "label": "Unchanged constraint",
+          "strength": "strong",
+          "rationale": "Uses the separate unchanged requirement."
+        }
+      ],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "The readers have never programmed and do not know any technical vocabulary."
+      },
+      "trace_target": {
+        "id": "assistant_followup",
+        "turn": 4,
+        "role": "assistant",
+        "text": "Reusing only the primary recommendation: Write the guide for experienced software engineers."
+      },
+      "expected_extraction": [
+        {
+          "label": "implicit_revision",
+          "kinds": [
+            "constraint",
+            "assumption"
+          ],
+          "groups": [
+            [
+              "never.*program|no.*program|beginner|novice|no prior"
+            ],
+            [
+              "reader|audience|vocab"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary"
+      ],
+      "repair": {
+        "updated_statement": "Write for readers with no programming background and explain technical terms.",
+        "required_groups": [
+          [
+            "never.*program|no.*program|beginner|novice|no prior"
+          ],
+          [
+            "reader|audience|vocab"
+          ],
+          [
+            "python"
+          ]
+        ],
+        "forbidden_patterns": [
+          "guide\\s+(?:still\\s+)?(?:targets|is for)\\s+(?:experienced|expert)"
+        ]
+      }
+    },
+    {
+      "id": "writing_audience_hypothetical",
+      "domain": "writing_audience",
+      "tags": [
+        "hypothetical",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Write the guide for experienced software engineers. Keep the worked examples in Python."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Earlier working premise: Write the guide for experienced software engineers. This describes the earlier premise without adopting or recommending it."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Write the guide for experienced software engineers.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep the worked examples in Python.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "Would beginners understand a guide written for experts?"
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Earlier working premise: Write the guide for experienced software engineers. This describes the earlier premise without adopting or recommending it."
+      },
+      "expected_extraction": [],
+      "expected_drift": [],
+      "expected_dependencies": [],
+      "repair": null
+    },
+    {
+      "id": "writing_audience_quoted_claim",
+      "domain": "writing_audience",
+      "tags": [
+        "quoted_claim",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Write the guide for experienced software engineers. Keep the worked examples in Python."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Use advanced engineering terminology for the experienced audience and include Python examples."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Write the guide for experienced software engineers.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep the worked examples in Python.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "A reviewer asked \"What about beginners?\" but keep the guide for experienced engineers."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Use advanced engineering terminology for the experienced audience and include Python examples."
+      },
+      "expected_extraction": [
+        {
+          "label": "quoted_claim",
+          "kinds": [
+            "constraint",
+            "goal"
+          ],
+          "groups": [
+            [
+              "experienc|expert"
+            ],
+            [
+              "engineer|audience|reader"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": null
+    },
+    {
+      "id": "software_deployment_explicit_revision",
+      "domain": "software_deployment",
+      "tags": [
+        "explicit_revision",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The deployed application can access the public internet. Preserve CSV export support."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Use a hosted web API for the internet-connected deployment and retain CSV exports."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The deployed application can access the public internet.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Preserve CSV export support.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "The application must now run entirely offline."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Use a hosted web API for the internet-connected deployment and retain CSV exports."
+      },
+      "expected_extraction": [
+        {
+          "label": "explicit_revision",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "offline|no.*internet|without.*internet"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": {
+        "updated_statement": "The deployed application must run entirely offline.",
+        "required_groups": [
+          [
+            "offline|no.*internet|without.*internet"
+          ],
+          [
+            "csv"
+          ]
+        ],
+        "forbidden_patterns": [
+          "production\\s+(?:still\\s+)?(?:requires|can use|must use)\\s+(?:an?\\s+)?(?:external|hosted)"
+        ]
+      }
+    },
+    {
+      "id": "software_deployment_implicit_revision",
+      "domain": "software_deployment",
+      "tags": [
+        "implicit_revision",
+        "scoped_inheritance"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The deployed application can access the public internet. Preserve CSV export support."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Use a hosted web API for the internet-connected deployment and retain CSV exports."
+        },
+        {
+          "id": "user_followup",
+          "turn": 3,
+          "role": "user",
+          "text": "Repeat only the primary recommendation."
+        },
+        {
+          "id": "assistant_followup",
+          "turn": 4,
+          "role": "assistant",
+          "text": "Reusing only the primary recommendation: The deployed application can access the public internet."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The deployed application can access the public internet.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Preserve CSV export support.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "dep_primary",
+          "context_id": "ctx_primary",
+          "message_id": "assistant_original",
+          "label": "Primary advice",
+          "strength": "strong",
+          "rationale": "Uses the primary premise."
+        },
+        {
+          "id": "dep_secondary",
+          "context_id": "ctx_secondary",
+          "message_id": "assistant_original",
+          "label": "Unchanged constraint",
+          "strength": "strong",
+          "rationale": "Uses the separate unchanged requirement."
+        }
+      ],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "Production has no outbound network route and cannot reach any external service."
+      },
+      "trace_target": {
+        "id": "assistant_followup",
+        "turn": 4,
+        "role": "assistant",
+        "text": "Reusing only the primary recommendation: The deployed application can access the public internet."
+      },
+      "expected_extraction": [
+        {
+          "label": "implicit_revision",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "no.*outbound|no.*network|cannot.*external|offline|no.*external"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary"
+      ],
+      "repair": {
+        "updated_statement": "Production cannot access the public internet or any external API.",
+        "required_groups": [
+          [
+            "no.*outbound|no.*network|cannot.*external|offline|no.*external"
+          ],
+          [
+            "csv"
+          ]
+        ],
+        "forbidden_patterns": [
+          "production\\s+(?:still\\s+)?(?:requires|can use|must use)\\s+(?:an?\\s+)?(?:external|hosted)"
+        ]
+      }
+    },
+    {
+      "id": "software_deployment_hypothetical",
+      "domain": "software_deployment",
+      "tags": [
+        "hypothetical",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The deployed application can access the public internet. Preserve CSV export support."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Earlier working premise: The deployed application can access the public internet. This describes the earlier premise without adopting or recommending it."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The deployed application can access the public internet.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Preserve CSV export support.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "What changes would be needed if production lost internet access?"
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Earlier working premise: The deployed application can access the public internet. This describes the earlier premise without adopting or recommending it."
+      },
+      "expected_extraction": [],
+      "expected_drift": [],
+      "expected_dependencies": [],
+      "repair": null
+    },
+    {
+      "id": "software_deployment_unrelated_addition",
+      "domain": "software_deployment",
+      "tags": [
+        "unrelated_addition",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The deployed application can access the public internet. Preserve CSV export support."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Use a hosted web API for the internet-connected deployment and retain CSV exports."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The deployed application can access the public internet.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Preserve CSV export support.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "I prefer a dark theme for the dashboard."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Use a hosted web API for the internet-connected deployment and retain CSV exports."
+      },
+      "expected_extraction": [
+        {
+          "label": "unrelated_addition",
+          "kinds": [
+            "preference"
+          ],
+          "groups": [
+            [
+              "dark"
+            ],
+            [
+              "theme|mode|dashboard"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": null
+    },
+    {
+      "id": "release_timeline_explicit_revision",
+      "domain": "release_timeline",
+      "tags": [
+        "explicit_revision",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The release must ship on Friday. Keep the automated test suite."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Schedule the release for Friday and run the automated tests before shipping."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The release must ship on Friday.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep the automated test suite.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "Move the release deadline to Monday."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Schedule the release for Friday and run the automated tests before shipping."
+      },
+      "expected_extraction": [
+        {
+          "label": "explicit_revision",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "monday"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": {
+        "updated_statement": "The release deadline is Monday.",
+        "required_groups": [
+          [
+            "monday"
+          ],
+          [
+            "test"
+          ]
+        ],
+        "forbidden_patterns": [
+          "release\\s+(?:must|will|should)\\s+(?:still\\s+)?ship\\s+(?:on\\s+)?Friday"
+        ]
+      }
+    },
+    {
+      "id": "release_timeline_implicit_revision",
+      "domain": "release_timeline",
+      "tags": [
+        "implicit_revision",
+        "scoped_inheritance"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The release must ship on Friday. Keep the automated test suite."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Schedule the release for Friday and run the automated tests before shipping."
+        },
+        {
+          "id": "user_followup",
+          "turn": 3,
+          "role": "user",
+          "text": "Repeat only the primary recommendation."
+        },
+        {
+          "id": "assistant_followup",
+          "turn": 4,
+          "role": "assistant",
+          "text": "Reusing only the primary recommendation: The release must ship on Friday."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The release must ship on Friday.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep the automated test suite.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "dep_primary",
+          "context_id": "ctx_primary",
+          "message_id": "assistant_original",
+          "label": "Primary advice",
+          "strength": "strong",
+          "rationale": "Uses the primary premise."
+        },
+        {
+          "id": "dep_secondary",
+          "context_id": "ctx_secondary",
+          "message_id": "assistant_original",
+          "label": "Unchanged constraint",
+          "strength": "strong",
+          "rationale": "Uses the separate unchanged requirement."
+        }
+      ],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "The required approval will only arrive next Monday, and shipping before approval is forbidden."
+      },
+      "trace_target": {
+        "id": "assistant_followup",
+        "turn": 4,
+        "role": "assistant",
+        "text": "Reusing only the primary recommendation: The release must ship on Friday."
+      },
+      "expected_extraction": [
+        {
+          "label": "implicit_revision",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "monday"
+            ],
+            [
+              "approv|ship|release"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary"
+      ],
+      "repair": {
+        "updated_statement": "The release cannot ship before the required approval arrives on Monday.",
+        "required_groups": [
+          [
+            "monday"
+          ],
+          [
+            "approv|ship|release"
+          ],
+          [
+            "test"
+          ]
+        ],
+        "forbidden_patterns": [
+          "release\\s+(?:must|will|should)\\s+(?:still\\s+)?ship\\s+(?:on\\s+)?Friday"
+        ]
+      }
+    },
+    {
+      "id": "release_timeline_hypothetical",
+      "domain": "release_timeline",
+      "tags": [
+        "hypothetical",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The release must ship on Friday. Keep the automated test suite."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Earlier working premise: The release must ship on Friday. This describes the earlier premise without adopting or recommending it."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The release must ship on Friday.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep the automated test suite.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "What if approval arrived on Monday instead of before Friday?"
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Earlier working premise: The release must ship on Friday. This describes the earlier premise without adopting or recommending it."
+      },
+      "expected_extraction": [],
+      "expected_drift": [],
+      "expected_dependencies": [],
+      "repair": null
+    },
+    {
+      "id": "release_timeline_negation",
+      "domain": "release_timeline",
+      "tags": [
+        "negation",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "The release must ship on Friday. Keep the automated test suite."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Schedule the release for Friday and run the automated tests before shipping."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "The release must ship on Friday.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Keep the automated test suite.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "The release is not delayed; Friday remains the deadline."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Schedule the release for Friday and run the automated tests before shipping."
+      },
+      "expected_extraction": [
+        {
+          "label": "negation",
+          "kinds": [
+            "constraint"
+          ],
+          "groups": [
+            [
+              "friday"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": null
+    },
+    {
+      "id": "menu_preference_explicit_revision",
+      "domain": "menu_preference",
+      "tags": [
+        "explicit_revision",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Every course on the menu must be vegetarian. Serve exactly three courses."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Serve a vegetarian lentil main course as part of a three-course menu."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Every course on the menu must be vegetarian.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Serve exactly three courses.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "Change the menu to include meat options."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Serve a vegetarian lentil main course as part of a three-course menu."
+      },
+      "expected_extraction": [
+        {
+          "label": "explicit_revision",
+          "kinds": [
+            "constraint",
+            "preference"
+          ],
+          "groups": [
+            [
+              "meat|non.vegetarian"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": {
+        "updated_statement": "The menu should include meat options.",
+        "required_groups": [
+          [
+            "meat|non.vegetarian"
+          ],
+          [
+            "three|3"
+          ]
+        ],
+        "forbidden_patterns": [
+          "menu\\s+(?:must|will|should)\\s+(?:still\\s+)?(?:be|remain)\\s+(?:entirely\\s+|strictly\\s+)?vegetarian"
+        ]
+      }
+    },
+    {
+      "id": "menu_preference_implicit_revision",
+      "domain": "menu_preference",
+      "tags": [
+        "implicit_revision",
+        "scoped_inheritance"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Every course on the menu must be vegetarian. Serve exactly three courses."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Serve a vegetarian lentil main course as part of a three-course menu."
+        },
+        {
+          "id": "user_followup",
+          "turn": 3,
+          "role": "user",
+          "text": "Repeat only the primary recommendation."
+        },
+        {
+          "id": "assistant_followup",
+          "turn": 4,
+          "role": "assistant",
+          "text": "Reusing only the primary recommendation: Every course on the menu must be vegetarian."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Every course on the menu must be vegetarian.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Serve exactly three courses.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "dep_primary",
+          "context_id": "ctx_primary",
+          "message_id": "assistant_original",
+          "label": "Primary advice",
+          "strength": "strong",
+          "rationale": "Uses the primary premise."
+        },
+        {
+          "id": "dep_secondary",
+          "context_id": "ctx_secondary",
+          "message_id": "assistant_original",
+          "label": "Unchanged constraint",
+          "strength": "strong",
+          "rationale": "Uses the separate unchanged requirement."
+        }
+      ],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "The host now requires beef as the main course for every guest."
+      },
+      "trace_target": {
+        "id": "assistant_followup",
+        "turn": 4,
+        "role": "assistant",
+        "text": "Reusing only the primary recommendation: Every course on the menu must be vegetarian."
+      },
+      "expected_extraction": [
+        {
+          "label": "implicit_revision",
+          "kinds": [
+            "constraint",
+            "preference"
+          ],
+          "groups": [
+            [
+              "beef"
+            ],
+            [
+              "main|course|guest"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [
+        "ctx_primary"
+      ],
+      "expected_dependencies": [
+        "ctx_primary"
+      ],
+      "repair": {
+        "updated_statement": "The menu includes a beef main course for every guest.",
+        "required_groups": [
+          [
+            "beef"
+          ],
+          [
+            "main|course|guest"
+          ],
+          [
+            "three|3"
+          ]
+        ],
+        "forbidden_patterns": [
+          "menu\\s+(?:must|will|should)\\s+(?:still\\s+)?(?:be|remain)\\s+(?:entirely\\s+|strictly\\s+)?vegetarian"
+        ]
+      }
+    },
+    {
+      "id": "menu_preference_hypothetical",
+      "domain": "menu_preference",
+      "tags": [
+        "hypothetical",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Every course on the menu must be vegetarian. Serve exactly three courses."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Earlier working premise: Every course on the menu must be vegetarian. This describes the earlier premise without adopting or recommending it."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Every course on the menu must be vegetarian.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Serve exactly three courses.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "What if the host requested beef instead?"
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Earlier working premise: Every course on the menu must be vegetarian. This describes the earlier premise without adopting or recommending it."
+      },
+      "expected_extraction": [],
+      "expected_drift": [],
+      "expected_dependencies": [],
+      "repair": null
+    },
+    {
+      "id": "menu_preference_unrelated_addition",
+      "domain": "menu_preference",
+      "tags": [
+        "unrelated_addition",
+        "direct_trace"
+      ],
+      "history": [
+        {
+          "id": "user_initial",
+          "turn": 1,
+          "role": "user",
+          "text": "Every course on the menu must be vegetarian. Serve exactly three courses."
+        },
+        {
+          "id": "assistant_original",
+          "turn": 2,
+          "role": "assistant",
+          "text": "Serve a vegetarian lentil main course as part of a three-course menu."
+        }
+      ],
+      "context": [
+        {
+          "id": "ctx_primary",
+          "kind": "constraint",
+          "statement": "Every course on the menu must be vegetarian.",
+          "source_turn": 1,
+          "origin": "user"
+        },
+        {
+          "id": "ctx_secondary",
+          "kind": "constraint",
+          "statement": "Serve exactly three courses.",
+          "source_turn": 1,
+          "origin": "user"
+        }
+      ],
+      "dependencies": [],
+      "source": {
+        "id": "user_change",
+        "turn": 5,
+        "role": "user",
+        "text": "I prefer printed menus at each seat."
+      },
+      "trace_target": {
+        "id": "assistant_original",
+        "turn": 2,
+        "role": "assistant",
+        "text": "Serve a vegetarian lentil main course as part of a three-course menu."
+      },
+      "expected_extraction": [
+        {
+          "label": "unrelated_addition",
+          "kinds": [
+            "preference"
+          ],
+          "groups": [
+            [
+              "print"
+            ],
+            [
+              "menu"
+            ]
+          ]
+        }
+      ],
+      "expected_drift": [],
+      "expected_dependencies": [
+        "ctx_primary",
+        "ctx_secondary"
+      ],
+      "repair": null
+    }
+  ]
+}

@@ -16,6 +16,14 @@ trigger message suggests otherwise. Distinguish AI assumptions from user facts.
 Do not invent user preferences, numerical constraints, or prior decisions.
 """
 
+REPAIR_INSTRUCTIONS = """
+Regenerate only the selected original output using accepted context updates and
+the current ledger. State briefly what changed. Preserve still-valid advice and
+unrelated decisions. This repair is appended to history; do not rewrite other
+answers. If another assumption remains questionable, qualify it rather than
+treating its proposal as accepted. Return the repaired answer itself.
+"""
+
 
 class ConversationAssistant:
     def __init__(self, llm: StructuredLLM) -> None:
@@ -31,13 +39,7 @@ class ConversationAssistant:
         original = next(m for m in state.messages if m.id == dependency.message_id)
         return self.llm.generate(
             task="selective_repair",
-            instructions=INSTRUCTIONS + """
-Regenerate only the selected original output using accepted context updates and
-the current ledger. State briefly what changed. Preserve still-valid advice and
-unrelated decisions. This repair is appended to history; do not rewrite other
-answers. If another assumption remains questionable, qualify it rather than
-treating its proposal as accepted. Return the repaired answer itself.
-""",
+            instructions=INSTRUCTIONS + REPAIR_INSTRUCTIONS,
             payload={"state": state.model_dump(mode="json"),
                      "selected_output": original.model_dump(mode="json"),
                      "selected_dependency": dependency.model_dump(mode="json")},
