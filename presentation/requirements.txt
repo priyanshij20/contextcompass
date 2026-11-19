@@ -1,0 +1,5 @@
+# Artifact-building tools only; keep separate from backend requirements.
+python-pptx==1.0.2
+Pillow==13.0.0
+reportlab==5.1.0
+imageio-ffmpeg==0.8.1

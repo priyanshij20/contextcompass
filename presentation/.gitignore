@@ -1,0 +1,16 @@
+# Generated presentation exports stay local; sources and curated synthetic
+# capture media are versioned. The project excludes build output from commits.
+ContextCompass_3min.pptx
+ContextCompass_3min.pdf
+index.html
+speaker_notes.md
+previews/
+demo-verification.json
+presentation-verification.json
+assets/video-caption.png
+assets/video-poster.png
+assets/03-impact-first-card.png
+assets/04-repair-answer-detail.png
+*.zip
+*.webm
+*.log
