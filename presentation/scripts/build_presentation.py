@@ -41,7 +41,7 @@ DESIGN_CREDIT = ('Design credit (not spoken): Adapted from Simple Minimalist The
 VIDEO = {'x':80, 'y':228, 'width':970, 'height':606.25}
 
 SCRIPT = [
-"""Hi, I'm Priyanshi. My project is ContextCompass.
+"""Hi everyone, I'm Priyanshi, and this is ContextCompass.
 Imagine planning a trip with an AI assistant. Your thousand-dollar budget includes the hotel, so that shapes its hotel and trip-length recommendations.
 Later, your employer agrees to pay for the hotel separately.
 Now some of the earlier advice may need to change, and you have to figure out which parts.
