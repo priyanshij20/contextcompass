@@ -11,7 +11,7 @@ The repository versions the builder, script content, documentation, and curated 
 - [Editable PowerPoint](ContextCompass_3min.pptx): three slides, speaker notes, embedded MP4, and slide timings of 40/70/55 seconds.
 - [PDF fallback](ContextCompass_3min.pdf): three static pages with actual interface images. The recording cannot play inside the PDF.
 - [Browser presentation](index.html): offline deck with a timer, automatic slide transitions, and a timed video cue. Open in Chrome; no application server or API credential is needed. Keep the adjacent `assets/` folder with it.
-- [Speaker script and likely questions](speaker_notes.md): 301 spoken words, written around the travel example, plus separate Q&A preparation.
+- [Speaker script and likely questions](speaker_notes.md): 319 spoken words, written around the travel example, plus separate Q&A preparation.
 - [19-second working demo](assets/contextcompass-demo.mp4): actual React/FastAPI interaction, using an isolated deterministic engine and synthetic travel messages.
 - [Slide previews](previews/): PNGs for quick review.
 
@@ -23,7 +23,7 @@ The repository versions the builder, script content, documentation, and curated 
 
 Space starts or pauses; arrows change slides manually and pause the clock; **R** resets; **N** toggles notes. Notes appear on the same screen, so keep them closed when projecting. Switching away from the browser tab pauses the timer. Use **Reset** for a clean rehearsal. Keep the PDF and standalone MP4 available as fallbacks.
 
-The browser demo has its own **Pause demo / Resume demo** button beside the play link. This pauses the clip while the talk timer continues. The toolbar's **Pause** stops both the clock and the clip. **Play demo / Replay demo** is always available on slide 2 and restarts the clip, including after you leave and return to the slide or finish the talk.
+The demo sits in a separate window frame with a title bar, border, and shadow in all three formats. The browser version has its own **Pause demo / Resume demo** button beside the play link. This pauses the clip while the talk timer continues. The toolbar's **Pause** stops both the clock and the clip. **Play demo / Replay demo** is always available on slide 2 and restarts the clip, including after you leave and return to the slide or finish the talk.
 
 For PowerPoint, install the supplied [font files](assets/fonts/) if Archivo Black/Roboto are absent, enable **Use Timings** in Slide Show, and click the video on slide 2 at “In the demo…”. Clicking the movie thumbnail plays the embedded video; the labeled link also opens the adjacent MP4. Office-specific playback has not been tested on this machine because PowerPoint/Keynote is unavailable. The browser version is the tested playback route and loads its fonts locally. The PDF embeds its fonts. The PPTX contains all three slides, notes, an embedded MP4, and timing metadata; converting through another slide editor may alter media/timings.
 

@@ -38,7 +38,7 @@ TEMPLATE_URL = 'https://www.slidescarnival.com/template/minimalist-thesis-defens
 DESIGN_CREDIT = ('Design credit (not spoken): Adapted from Simple Minimalist Thesis Defense '
                  f'by SlidesCarnival, {TEMPLATE_URL}, under CC BY 4.0 '
                  '(https://creativecommons.org/licenses/by/4.0/). Content and layout adapted for ContextCompass.')
-VIDEO = {'x':80, 'y':215, 'width':970, 'height':606.25}
+VIDEO = {'x':80, 'y':228, 'width':970, 'height':606.25}
 
 SCRIPT = [
 """Hi, I'm Priyanshi. My project is ContextCompass.
@@ -55,7 +55,7 @@ This recording uses deterministic mode so the interaction is repeatable. Claude 
 So I can update the answer I need while keeping the rest of the conversation in place.""",
 """My contribution is connecting a changed detail to the advice it affected, with the user choosing what to update.
 In twenty-eight synthetic development examples, the AI components found all fourteen labeled changes, with no false alerts on the fourteen non-change examples. Extraction F1 was point eight.
-For the user evaluation, I'll compare ordinary chat, a context ledger, and full ContextCompass. I'll measure whether people fix the right answers, preserve useful advice, and use less time and effort.
+Next, I'll compare regular chat, chat with a list of important details, and full ContextCompass. Each person will try all three on different tasks, with the order changed from person to person. I'll measure whether people fix the right answers, preserve useful advice, and use less time and effort.
 The question is whether making these connections visible actually makes a long AI conversation easier to manage.""",
 ]
 DURATIONS = [40, 70, 55]
@@ -272,6 +272,14 @@ def build():
     s.text('2 / Research approach',80,30,1200,19,P['teal'])
     s.text('How ContextCompass works',80,80,1220,53,heading=True)
     s.header_rule()
+    # Frame the recording as a separate window, including its player controls.
+    s.rect(74,196,994,695,'E6E8EC',radius=12)
+    s.rect(68,190,994,695,P['white'],'ADB5BF',radius=12)
+    s.rect(69,191,992,31,'F1F3F5',radius=11)
+    s.rect(69,207,992,15,'F1F3F5')
+    for x in (86,101,116):s.rect(x,202,8,8,'AEB6C0',radius=4)
+    s.text('ContextCompass demo',140,195,720,20,P['slate'])
+    s.line(69,222,1061,222,'D2D7DD',1)
     video_x,video_y,video_width,video_height=(VIDEO[k] for k in ['x','y','width','height'])
     s.image('video-poster.png',video_x,video_y,video_width,video_height)
     movie=s.slide.shapes.add_movie(str(ASSETS/'contextcompass-demo.mp4'),Inches(video_x/120),
@@ -279,9 +287,9 @@ def build():
           poster_frame_image=str(ASSETS/'video-poster.png'),mime_type='video/mp4')
     # The embedded movie plays on click in PowerPoint. Browser deck has an
     # explicitly tested timed cue; Office playback cannot be verified here.
-    link=s.text('Play demo (19 seconds)',80,832,320,22,P['teal'],True)
+    link=s.text('Play demo (19 seconds)',80,847,320,22,P['teal'],True)
     link.click_action.hyperlink.address='assets/contextcompass-demo.mp4'
-    s.text('Deterministic mode · synthetic example',405,834,640,21,P['slate'])
+    s.text('Deterministic mode · synthetic example',405,849,640,21,P['slate'])
     for y,title,description in [
         (230,'1. Keep track of context','Keep the source message and author.'),
         (370,'2. Check what changed','Accept the change or keep the earlier detail.'),
@@ -309,10 +317,10 @@ def build():
 
     s.text('User evaluation',850,405,670,32,bold=True)
     s.text('Compare three interfaces',850,465,670,23,P['slate'],True)
-    s.text('Conventional chat\nContext ledger\nFull ContextCompass',850,505,670,28,line_height=39)
+    s.text('Regular chat\nChat with a list of key details\nFull ContextCompass',850,505,670,28,line_height=39)
     s.text("What I'll measure",850,650,670,23,P['slate'],True)
     s.text('Finding and fixing the right answers\nUseful advice preserved; time and effort',850,690,680,28,line_height=39)
-    s.text('Counterbalanced tasks and order.\nConsistent model settings.',850,790,680,23,P['slate'],line_height=30)
+    s.text('Different tasks; the order varies by person.\nThe same model in each version.',850,790,680,23,P['slate'],line_height=30)
     svgs.append(s.finalize())
     pdf.save()
     presentation.save(ROOT/'ContextCompass_3min.pptx')
@@ -337,7 +345,7 @@ def build():
                   '- **Are those user-study results?** The reported numbers are component checks. The user comparison is the next evaluation phase: whether people fix the right answers and use less time and effort.',
                   '- **Do the links show the model’s internal reasoning?** They are predictions about which details an answer used, supported by text from that answer. They can be wrong, so I show them for review.',
                   '- **Why use a deterministic recording?** It makes the interaction repeatable and works offline. Claude uses the same controls; its component results are shown separately.',
-                  '- **What are you comparing?** Chat alone, chat with a read-only context ledger, and full ContextCompass. The chat and ledger baselines use the same reply prompt. The full condition also uses reviewed context and repair controls.',
+                  '- **What are you comparing?** Regular chat, chat with a visible list of key details, and full ContextCompass. The first two use the same reply prompt. The full version also uses the changes the user accepts and the repair controls.',
                   '- **Could model waiting time affect the comparison?** Yes. The conditions make different numbers of model calls, so I record inference durations as well as total task time.',
                   '', '## Background references (not extra slides)', '',
                   '- Amershi et al. (CHI 2019), [Guidelines for Human-AI Interaction](https://www.microsoft.com/en-us/research/wp-content/uploads/2019/01/Guidelines-for-Human-AI-Interaction-camera-ready.pdf): relevant foundations include correction and user control.',
@@ -361,9 +369,9 @@ def build_browser(svgs):
 #stage{position:absolute;inset:0 0 57px;display:flex;align-items:center;justify-content:center}
 #canvas{position:relative;width:min(100vw,calc((100vh - 57px)*16/9));aspect-ratio:16/9;background:white}
 .slide{display:none;position:absolute;inset:0}.slide.active{display:block}.slide svg{width:100%;height:100%;display:block}
-#demo{position:absolute;left:5%;top:23.888889%;width:60.625%;height:67.361111%;object-fit:contain;background:white;display:none;z-index:3}
-#demo.visible{display:block}#demo-button{position:absolute;left:5%;top:92.444444%;width:20%;height:3.4%;border:0;background:white;color:#1649ff;font-weight:700;font-size:clamp(10px,1.375vw,22px);border-radius:0;z-index:4;display:none;text-align:left;padding:0;text-decoration:underline}
-#demo-button.visible{display:block}#demo-pause{position:absolute;left:53.4375%;top:91.777778%;width:12.1875%;height:4.222222%;font-size:clamp(10px,1.25vw,20px);z-index:4;display:none;padding:0 6px}#demo-pause.visible{display:block}button{font:inherit;border:1px solid #bbb;border-radius:3px;background:white;color:#111;padding:8px 11px;cursor:pointer}button:hover{background:#f1f1f1}button:disabled{opacity:.4;cursor:default}
+#demo{position:absolute;left:5%;top:25.333333%;width:60.625%;height:67.361111%;object-fit:contain;background:white;display:none;z-index:3}
+#demo.visible{display:block}#demo-button{position:absolute;left:5%;top:94.111111%;width:20%;height:3.4%;border:0;background:white;color:#1649ff;font-weight:700;font-size:clamp(10px,1.375vw,22px);border-radius:0;z-index:4;display:none;text-align:left;padding:0;text-decoration:underline}
+#demo-button.visible{display:block}#demo-pause{position:absolute;left:53.4375%;top:93.555556%;width:12.1875%;height:4.222222%;font-size:clamp(10px,1.25vw,20px);z-index:4;display:none;padding:0 6px}#demo-pause.visible{display:block}button{font:inherit;border:1px solid #bbb;border-radius:3px;background:white;color:#111;padding:8px 11px;cursor:pointer}button:hover{background:#f1f1f1}button:disabled{opacity:.4;cursor:default}
 #toolbar{position:absolute;bottom:0;width:100%;height:57px;display:flex;gap:10px;align-items:center;padding:8px 20px;background:#f8f8f8;font-size:14px;border-top:1px solid #ccc}
 #timer{font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap;font-weight:bold}#status{color:#555}#progress{position:absolute;bottom:57px;left:0;height:3px;background:#1649ff;transition:width .1s linear;width:0}
 #notes{position:absolute;top:0;right:0;max-width:540px;max-height:80vh;overflow:auto;background:#fff;color:#111;padding:28px;line-height:1.55;z-index:6;box-shadow:0 8px 50px #0005;display:none}#notes.open{display:block}#notes h2{margin-top:0}
