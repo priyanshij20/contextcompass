@@ -44,7 +44,7 @@ FastAPI REST API
 
 ## Three-minute research presentation
 
-The [presentation package](presentation/README.md) contains three editable PowerPoint slides, a PDF fallback, a timed offline browser deck, real interface screenshots, a 19-second synthetic deterministic demo, and speaker notes. The target is **2:45** (40s problem, 70s approach, 55s contribution/evaluation). Preliminary development-model checks are distinguished from the planned participant study. See the [draft pilot plan](docs/pilot_plan.md) for candidate reserved tasks, assignment order, and measures.
+The [presentation package](presentation/README.md) contains three editable PowerPoint slides, a PDF fallback, a timed offline browser deck, real interface screenshots, a 19-second synthetic deterministic demo, and speaker notes. The design adapts SlidesCarnival's Simple Minimalist Thesis Defense template, with [attribution and bundled font licenses](presentation/template/README.md). The target is **2:45** (40s problem, 70s approach, 55s contribution/evaluation). Preliminary development-model checks are distinguished from the planned participant study. See the [draft pilot plan](docs/pilot_plan.md) for candidate reserved tasks, assignment order, and measures.
 
 ## Run backend
 

@@ -2,6 +2,8 @@
 
 Prepared for a presentation on November 19, 2026. **Three slides, 2:45 target**, with a 15-second buffer under the three-minute limit. The recorded demo is part of the approach section's time, not an extra presentation segment.
 
+The current design adapts SlidesCarnival's [Simple Minimalist Thesis Defense](https://www.slidescarnival.com/template/minimalist-thesis-defense/21360), available for Google Slides and PowerPoint. It uses the template's Archivo Black/Roboto fonts, black-and-blue accents, geometric motif, and plain research layouts. The demo occupies most of slide 2; the static image shows the completed selective repair. See [template attribution and font licenses](template/README.md). The final slide includes a small attribution, so there is no extra credits slide.
+
 The repository versions the builder, script content, documentation, and curated synthetic capture media. Following the project's rule against committing build output, the generated PPTX/PDF/browser deck, notes export, previews, verification summaries, and ZIP remain local. **In a fresh checkout, run the rebuild command below before opening the generated files.**
 
 ## Open these files
@@ -21,7 +23,7 @@ The repository versions the builder, script content, documentation, and curated 
 
 Space starts or pauses; arrows change slides manually and pause the clock; **R** resets; **N** toggles notes. Notes appear on the same screen, so keep them closed when projecting. Switching away from the browser tab pauses the timer. Use **Reset** for a clean rehearsal. Keep the PDF and standalone MP4 available as fallbacks.
 
-For PowerPoint, enable **Use Timings** in Slide Show and click the video on slide 2 at “Here is the working interface.” Clicking elsewhere on the movie thumbnail plays the embedded video; the labeled link also opens the adjacent MP4. Office-specific playback has not been tested on this machine because PowerPoint/Keynote is unavailable. The browser version is the tested playback route. The PPTX contains all three slides, notes, an embedded MP4, and timing metadata; converting through another slide editor may alter media/timings.
+For PowerPoint, install the supplied [font files](assets/fonts/) if Archivo Black/Roboto are absent, enable **Use Timings** in Slide Show, and click the video on slide 2 at “Here is the working interface.” Clicking the movie thumbnail plays the embedded video; the labeled link also opens the adjacent MP4. Office-specific playback has not been tested on this machine because PowerPoint/Keynote is unavailable. The browser version is the tested playback route and loads its fonts locally. The PDF embeds its fonts. The PPTX contains all three slides, notes, an embedded MP4, and timing metadata; converting through another slide editor may alter media/timings.
 
 ## What the presentation claims
 
@@ -41,7 +43,7 @@ python3 -m venv /tmp/contextcompass-presentation-venv
 /tmp/contextcompass-presentation-venv/bin/python presentation/scripts/build_presentation.py
 ```
 
-The builder uses Arial from macOS's `/System/Library/Fonts/Supplemental`; adjust `FONT_DIR` for another OS. It rebuilds from the committed synthetic media when the temporary raw capture is absent. It emits the PPTX/PDF/browser deck/script from one layout. Application dependencies and architecture are unchanged.
+The builder uses the bundled, openly licensed fonts and native template motif. It rebuilds from the committed synthetic media without a backend connection or temporary raw capture. It emits the PPTX/PDF/browser deck/script from one layout. Application dependencies and architecture are unchanged.
 
 To recapture the interface, start the normal frontend on port 5173 and an **isolated deterministic backend** in another terminal:
 

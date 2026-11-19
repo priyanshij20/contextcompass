@@ -9,11 +9,14 @@ import json
 import os
 import re
 import subprocess
+import tempfile
+from copy import deepcopy
 from html import escape
 from pathlib import Path
 
 import imageio_ffmpeg
-from PIL import Image, ImageFont
+from PIL import ImageFont
+from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
@@ -25,12 +28,14 @@ from reportlab.pdfgen import canvas as pdfcanvas
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets'
-FONT_DIR = Path('/System/Library/Fonts/Supplemental')
-FONTS = {'regular': FONT_DIR/'Arial.ttf', 'bold': FONT_DIR/'Arial Bold.ttf'}
+FONT_DIR = ASSETS/'fonts'
+FONTS = {'regular': FONT_DIR/'Roboto-Regular.ttf', 'bold': FONT_DIR/'Roboto-Bold.ttf',
+         'heading': FONT_DIR/'ArchivoBlack-Regular.ttf'}
 W, H = 1600, 900
-P = {'paper':'F6F4EE', 'navy':'12303D', 'teal':'007F7A', 'mint':'DEF0E9',
-     'slate':'516670', 'line':'D6DED9', 'white':'FFFFFF', 'orange':'C55E38',
-     'peach':'F8E7DB', 'pale':'EAF0F1'}
+P = {'paper':'FFFFFF', 'navy':'111111', 'teal':'1649FF', 'mint':'F1F3F8',
+     'slate':'555555', 'line':'D9D9D9', 'white':'FFFFFF', 'orange':'111111'}
+TEMPLATE_URL = 'https://www.slidescarnival.com/template/minimalist-thesis-defense/21360'
+VIDEO = {'x':80, 'y':215, 'width':970, 'height':606.25}
 
 SCRIPT = [
 """I'm Priyanshi Jain, and this is ContextCompass.
@@ -55,12 +60,12 @@ def rgb(value):
     return tuple(int(value[i:i+2],16) for i in (0,2,4))
 
 
-def font(size, bold=False):
-    return ImageFont.truetype(str(FONTS['bold' if bold else 'regular']),size=size)
+def font(size, bold=False, heading=False):
+    return ImageFont.truetype(str(FONTS['heading' if heading else 'bold' if bold else 'regular']),size=size)
 
 
-def wrapped(text, width, size, bold=False):
-    f=font(size,bold)
+def wrapped(text, width, size, bold=False, heading=False):
+    f=font(size,bold,heading)
     lines=[]
     for paragraph in text.split('\n'):
         current=''
@@ -83,6 +88,42 @@ class Slide:
         self.svg=[]
         self.index=index
         self.rect(0,0,W,H,P['paper'])
+        self.template_corner(1370,58,150,87.5)
+
+    def template_corner(self,x,y,w,h):
+        """Reuse the native triangle group from the selected template.
+
+        The same source polygons are drawn into PDF/SVG; the PPTX retains
+        the editable DrawingML group rather than a screenshot of a theme.
+        """
+        ns={'a':'http://schemas.openxmlformats.org/drawingml/2006/main',
+            'p':'http://schemas.openxmlformats.org/presentationml/2006/main'}
+        group=etree.parse(str(ROOT/'template/sc00332-corner.xml')).getroot()
+        native=deepcopy(group)
+        transform=native.find('p:grpSpPr/a:xfrm',ns)
+        transform.find('a:off',ns).set('x',str(Inches(x/120)))
+        transform.find('a:off',ns).set('y',str(Inches(y/120)))
+        transform.find('a:ext',ns).set('cx',str(Inches(w/120)))
+        transform.find('a:ext',ns).set('cy',str(Inches(h/120)))
+        native.find('p:nvGrpSpPr/p:cNvPr',ns).set('name','SlidesCarnival SC00332 template motif')
+        self.slide.shapes._spTree.insert_element_before(native,'p:extLst')
+        extent=group.find('p:grpSpPr/a:xfrm/a:chExt',ns)
+        ex,ey=int(extent.get('cx')),int(extent.get('cy'))
+        for child in group.findall('p:grpSp',ns):
+            t=child.find('p:grpSpPr/a:xfrm',ns)
+            off=t.find('a:off',ns);size=t.find('a:ext',ns)
+            ox,oy=int(off.get('x')),int(off.get('y'))
+            cw,ch=int(size.get('cx')),int(size.get('cy'))
+            path=child.find('p:sp/p:spPr/a:custGeom/a:pathLst/a:path',ns)
+            color=child.find('p:sp/p:spPr/a:solidFill/a:srgbClr',ns).get('val')
+            pw,ph=int(path.get('w')),int(path.get('h'))
+            points=[(x+w*(ox+int(pt.get('x'))/pw*cw)/ex,
+                     y+h*(oy+int(pt.get('y'))/ph*ch)/ey) for pt in path.findall('.//a:pt',ns)]
+            p=self.pdf.beginPath();p.moveTo(points[0][0],H-points[0][1])
+            for px,py in points[1:]:p.lineTo(px,H-py)
+            p.close();self.pdf.setFillColorRGB(*(v/255 for v in rgb(color)))
+            self.pdf.drawPath(p,fill=1,stroke=0)
+            self.svg.append('<polygon points="'+' '.join(f'{px},{py}' for px,py in points)+f'" fill="#{color}"/>')
 
     def rect(self,x,y,w,h,fill,stroke=None,radius=0):
         shape=self.slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE,
@@ -99,9 +140,9 @@ class Slide:
         self.svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="#{fill}" stroke="#{stroke or fill}"/>')
         return shape
 
-    def text(self,text,x,y,w,size=28,color=None,bold=False,line_height=None):
+    def text(self,text,x,y,w,size=28,color=None,bold=False,line_height=None,heading=False):
         color=color or P['navy'];line_height=line_height or size*1.22
-        lines=wrapped(text,w,size,bold)
+        lines=wrapped(text,w,size,bold,heading)
         box=self.slide.shapes.add_textbox(Inches(x/120),Inches(y/120),Inches(w/120),Inches((len(lines)*line_height+3)/120))
         tf=box.text_frame;tf.clear()
         tf.margin_left=tf.margin_right=tf.margin_top=tf.margin_bottom=0
@@ -110,12 +151,13 @@ class Slide:
             p=tf.paragraphs[0] if i==0 else tf.add_paragraph()
             p.space_before=Pt(0);p.space_after=Pt(0);p.line_spacing=Pt(line_height*.6)
             run=p.add_run();run.text=line
-            run.font.name='Arial';run.font.size=Pt(size*.6);run.font.bold=bold
+            run.font.name='Archivo Black' if heading else 'Roboto';run.font.size=Pt(size*.6);run.font.bold=bold and not heading
             run.font.color.rgb=RGBColor.from_string(color)
-            self.pdf.setFont('ArialBold' if bold else 'Arial',size)
+            self.pdf.setFont('ArchivoBlack' if heading else 'RobotoBold' if bold else 'Roboto',size)
             self.pdf.setFillColorRGB(*(v/255 for v in rgb(color)))
             self.pdf.drawString(x,H-y-size*.89-i*line_height,line)
-            self.svg.append(f'<text x="{x}" y="{y+size*.89+i*line_height}" font-family="Arial, sans-serif" font-size="{size}" font-weight="{700 if bold else 400}" fill="#{color}">{escape(line)}</text>')
+            family='Archivo Black' if heading else 'Roboto'
+            self.svg.append(f'<text x="{x}" y="{y+size*.89+i*line_height}" font-family="{family}, sans-serif" font-size="{size}" font-weight="{700 if bold and not heading else 400}" fill="#{color}">{escape(line)}</text>')
         return box
 
     def line(self,x1,y1,x2,y2,color=None,width=2):
@@ -132,10 +174,18 @@ class Slide:
         self.svg.append(f'<image href="assets/{escape(filename)}" x="{x}" y="{y}" width="{w}" height="{h}"/>')
 
     def footer(self,label):
-        self.line(80,860,1520,860)
-        self.text('ContextCompass  /  Priyanshi Jain',80,875,650,16,P['slate'])
-        self.text(label,850,875,540,16,P['slate'])
-        self.text(f'0{self.index+1} / 03',1435,875,100,16,P['teal'],True)
+        self.text('ContextCompass · Priyanshi Jain',80,873,620,17,P['slate'])
+        if self.index==2:
+            credit=self.text('Template adapted from SlidesCarnival · CC BY 4.0',760,875,670,15,P['slate'])
+            credit.click_action.hyperlink.address=TEMPLATE_URL
+            self.pdf.linkURL(TEMPLATE_URL,(760,H-893,1430,H-875),relative=0)
+            self.svg[-1]=f'<a href="{TEMPLATE_URL}" target="_blank" rel="noreferrer">{self.svg[-1]}</a>'
+        self.text(str(self.index+1),1490,873,45,18,P['slate'])
+
+    def header_rule(self):
+        self.line(80,177,1520,177,P['navy'],2)
+        self.rect(76,173,10,10,P['navy'])
+        self.rect(1516,173,10,10,P['navy'])
 
     def finalize(self):
         self.slide.notes_slide.notes_text_frame.text=SCRIPT[self.index]
@@ -148,52 +198,46 @@ class Slide:
 
 
 def prepare_media():
-    # The second screenshot detail intentionally crops just the first impact
-    # card, for legibility. The original full captures remain in assets/.
-    image=Image.open(ASSETS/'03-impact-detail.png')
-    image.crop((0,0,image.width,262)).save(ASSETS/'03-impact-first-card.png')
-    image=Image.open(ASSETS/'04-selective-repair.png')
-    image.crop((20,700,760,800)).save(ASSETS/'04-repair-answer-detail.png')
-    capture=Path(os.environ.get('CAPTURE_DIR','/tmp/contextcompass-presentation-capture'))/'capture.json'
+    # Reuse the verified synthetic capture. No backend or provider is called.
     final=ASSETS/'contextcompass-demo.mp4'
-    if not capture.exists():
-        if final.exists():
-            # Rebuild from committed capture media in a fresh checkout.
-            subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-y','-hide_banner','-loglevel','error',
-                            '-ss','0.3','-i',str(final),'-frames:v','1',str(ASSETS/'video-poster.png')],check=True)
-            return
-        raise SystemExit('Capture the interface before building the presentation.')
-    info=json.loads(capture.read_text())
+    capture=Path(os.environ.get('CAPTURE_DIR','/tmp/contextcompass-presentation-capture'))/'capture.json'
+    fresh_capture=capture.exists() and (not final.exists() or capture.stat().st_mtime>final.stat().st_mtime)
+    if not final.exists() or fresh_capture:
+        if not capture.exists():raise SystemExit('The committed synthetic demo media or a fresh capture is required.')
+        info=json.loads(capture.read_text())
+        ffmpeg=imageio_ffmpeg.get_ffmpeg_exe()
+        probe=subprocess.run([ffmpeg,'-hide_banner','-i',info['rawVideo']],capture_output=True,text=True).stderr
+        match=re.search(r'Duration: (\d+):(\d+):([\d.]+)',probe)
+        duration=int(match[1])*3600+int(match[2])*60+float(match[3])
+        trim=max(0,duration-info['contentDuration']-.15)
+        subprocess.run([ffmpeg,'-y','-hide_banner','-loglevel','error','-ss',str(trim),'-i',info['rawVideo'],
+                        '-vf','tpad=stop_mode=clone:stop_duration=2','-t','19','-c:v','libx264',
+                        '-preset','medium','-crf','21','-pix_fmt','yuv420p','-an','-movflags','+faststart',str(final)],check=True)
+        summary={'mode':'deterministic','data':'synthetic travel demonstration','duration_seconds':19,
+                 'checks':info['checks'],'marks_seconds':info['marks'],'model_requests':0}
+        (ROOT/'demo-verification.json').write_text(json.dumps(summary,indent=2)+'\n')
     ffmpeg=imageio_ffmpeg.get_ffmpeg_exe()
-    probe=subprocess.run([ffmpeg,'-hide_banner','-i',info['rawVideo']],capture_output=True,text=True).stderr
-    match=re.search(r'Duration: (\d+):(\d+):([\d.]+)',probe)
-    duration=int(match[1])*3600+int(match[2])*60+float(match[3])
-    trim=max(0,duration-info['contentDuration']-.15)
-    # Captions are added above the actual recording; the app itself is unchanged.
-    heading=ASSETS/'video-caption.png'
-    from PIL import ImageDraw
-    banner=Image.new('RGB',(1440,74),'#12303D')
-    draw=ImageDraw.Draw(banner)
-    draw.text((28,19),'ContextCompass  |  Working interface demo',font=font(27,True),fill='white')
-    draw.text((917,25),'Deterministic · synthetic data',font=font(20),fill='#B9DFD6')
-    banner.save(heading)
-    cmd=[ffmpeg,'-y','-hide_banner','-loglevel','error','-ss',str(trim),'-i',info['rawVideo'],
-         '-loop','1','-i',str(heading),'-filter_complex',
-         '[0:v]pad=1440:974:0:74:color=0x12303D[v];[v][1:v]overlay=0:0:shortest=1,tpad=stop_mode=clone:stop_duration=2[out]',
-         '-map','[out]','-t','19','-c:v','libx264','-preset','medium',
-         '-crf','21','-pix_fmt','yuv420p','-an','-movflags','+faststart',str(final)]
-    subprocess.run(cmd,check=True)
-    subprocess.run([ffmpeg,'-y','-hide_banner','-loglevel','error','-ss','0.3','-i',str(final),
+    probe=subprocess.run([ffmpeg,'-hide_banner','-i',str(final)],capture_output=True,text=True).stderr
+    dimensions=re.search(r'Video:.*?(\d{3,5})x(\d{3,5})',probe)
+    if not dimensions:raise ValueError('Cannot read demo video dimensions')
+    if int(dimensions[2])==974:
+        # Remove the former decorative header, preserving every app frame.
+        with tempfile.TemporaryDirectory(prefix='contextcompass-media-') as temporary:
+            clean=Path(temporary)/'demo.mp4'
+            subprocess.run([ffmpeg,'-y','-hide_banner','-loglevel','error','-i',str(final),
+                            '-vf','crop=iw:ih-74:0:74','-c:v','libx264','-preset','medium',
+                            '-crf','18','-pix_fmt','yuv420p','-an','-movflags','+faststart',str(clean)],check=True)
+            final.write_bytes(clean.read_bytes())
+    elif int(dimensions[2])!=900:
+        raise ValueError('Unexpected demo video format; expected the actual 1440x900 interface')
+    # The static fallback shows the completed repair; playback starts normally.
+    subprocess.run([ffmpeg,'-y','-hide_banner','-loglevel','error','-ss','17','-i',str(final),
                     '-frames:v','1',str(ASSETS/'video-poster.png')],check=True)
-    summary={'mode':'deterministic','data':'synthetic travel demonstration',
-             'duration_seconds':19,'captured_content_seconds':round(info['contentDuration'],2),'checks':info['checks'],
-             'marks_seconds':info['marks'],'model_requests':0}
-    (ROOT/'demo-verification.json').write_text(json.dumps(summary,indent=2)+'\n')
 
 
 def build():
     prepare_media()
-    for name,filename in [('Arial','regular'),('ArialBold','bold')]:
+    for name,filename in [('Roboto','regular'),('RobotoBold','bold'),('ArchivoBlack','heading')]:
         pdfmetrics.registerFont(TTFont(name,str(FONTS[filename])))
     presentation=Presentation()
     presentation.slide_width=Inches(13+1/3);presentation.slide_height=Inches(7.5)
@@ -205,96 +249,73 @@ def build():
     svgs=[]
 
     s=Slide(presentation,pdf,0)
-    s.text('HCI RESEARCH  /  RESEARCH PROBLEM',80,48,1200,20,P['teal'],True)
-    s.text('ContextCompass',80,103,1300,82,bold=True)
-    s.text('Making assumption drift visible and repairable',84,205,1400,34,P['slate'])
-    s.text('A premise changes.\nWhich earlier answers\nshould change with it?',80,325,740,49,bold=True,line_height=60)
-    s.rect(80,574,680,142,P['white'],P['line'],16)
-    s.text('ASSUMPTION DRIFT',104,596,610,18,P['orange'],True)
-    s.text('Earlier advice still depends on a premise\nthe conversation has revised.',104,632,625,27,P['slate'])
-    s.text('Research question',80,756,680,19,P['teal'],True)
-    s.text('Can visible dependencies reduce repair effort\nwhile preserving correct advice?',80,788,760,26,bold=True)
+    s.text('1 / Research problem',80,30,1200,19,P['teal'])
+    s.text('ContextCompass',80,68,1220,64,heading=True)
+    s.text('Tracking and repairing assumption drift in AI conversations',82,139,1220,27,P['slate'])
+    s.header_rule()
+    s.text('Earlier advice can become stale.',80,258,610,43,bold=True,line_height=52)
+    s.text('A new requirement can invalidate recommendations made earlier in a long conversation.',80,402,610,30,line_height=41)
+    s.text('The user has to find which answers depended on the old premise.',80,570,610,30,line_height=41)
 
-    s.rect(850,317,670,112,P['navy'],radius=18)
-    s.text('EARLIER PREMISE',876,338,600,18,'B9DFD6',True)
-    s.text('$1,000 total budget, including hotel',876,376,615,30,P['white'],True)
-    s.line(1184,431,1184,462,P['teal'],3)
-    s.line(1002,462,1367,462,P['teal'],3)
-    s.line(1002,462,1002,493,P['teal'],3)
-    s.line(1367,462,1367,493,P['teal'],3)
-    s.rect(850,493,307,115,P['white'],P['line'],16)
-    s.text('Earlier answer',874,513,260,18,P['slate'])
-    s.text('Hotel choice',874,549,260,31,bold=True)
-    s.rect(1182,493,338,115,P['white'],P['line'],16)
-    s.text('Earlier answer',1206,513,285,18,P['slate'])
-    s.text('Trip length',1206,549,285,31,bold=True)
-    s.rect(850,653,670,133,P['mint'],radius=18)
-    s.text('NEW INFORMATION',876,675,600,18,P['teal'],True)
-    s.text('Employer reimburses the hotel separately.',876,711,610,29,bold=True)
-    s.text('The user must locate and reassess affected advice.',850,806,680,22,P['slate'])
-    s.footer('Problem 40s  /  Total target 2:45')
+    s.text('Example: planning a trip',850,255,650,27,bold=True)
+    s.text('Initial requirement',850,313,630,21,P['slate'])
+    s.text('“$1,000 for the trip,\nincluding the hotel.”',850,354,630,35,line_height=45)
+    s.text('New information',850,479,630,21,P['slate'])
+    s.text('“My employer will reimburse\nthe hotel separately.”',850,520,650,35,line_height=45)
+    s.line(850,640,1518,640,P['line'],1)
+    s.text('Which hotel and trip-length\nrecommendations need review?',850,665,670,29,bold=True,line_height=38)
+    s.text('Research question',80,755,1400,21,P['teal'],True)
+    s.text('Can visible dependencies reduce repair effort while preserving valid advice?',80,795,1430,30,bold=True)
+    s.footer('')
     svgs.append(s.finalize())
 
     s=Slide(presentation,pdf,1)
-    s.text('RESEARCH APPROACH  /  WORKING PROTOTYPE',80,48,1400,20,P['teal'],True)
-    s.text('Trace the change. Let the user choose.',80,103,1450,55,bold=True)
-    flow=[('01','Track with evidence'),('02','Review the change'),('03','Inspect the impact'),('04','Repair one answer')]
-    for i,(n,label) in enumerate(flow):
-        x=80+366*i
-        s.rect(x,190,342,64,P['mint'] if i%2==0 else P['white'],P['line'],12)
-        s.text(n,x+16,209,44,23,P['teal'],True)
-        s.text(label,x+62,209,270,23,bold=True)
-    s.rect(78,283,904,550,P['white'],P['line'],12)
-    # Fit the entire 1440x974 video in a 900x545 region without distortion.
-    video_width=806;video_height=545.2;video_x=127;video_y=285
+    s.text('2 / Research approach',80,30,1200,19,P['teal'])
+    s.text('How ContextCompass works',80,80,1220,53,heading=True)
+    s.header_rule()
+    video_x,video_y,video_width,video_height=(VIDEO[k] for k in ['x','y','width','height'])
     s.image('video-poster.png',video_x,video_y,video_width,video_height)
     movie=s.slide.shapes.add_movie(str(ASSETS/'contextcompass-demo.mp4'),Inches(video_x/120),
           Inches(video_y/120),Inches(video_width/120),Inches(video_height/120),
           poster_frame_image=str(ASSETS/'video-poster.png'),mime_type='video/mp4')
     # The embedded movie plays on click in PowerPoint. Browser deck has an
     # explicitly tested timed cue; Office playback cannot be verified here.
-    s.rect(330,772,407,43,P['navy'],radius=12)
-    link=s.text('PLAY 19s WORKING DEMO',351,783,375,21,P['white'],True)
+    link=s.text('Play demo (19 seconds)',80,832,320,22,P['teal'],True)
     link.click_action.hyperlink.address='assets/contextcompass-demo.mp4'
-    s.text('Review before changing context',1018,281,510,24,P['teal'],True)
-    s.image('02-review-detail.png',1018,321,502,256.6)
-    s.text('Inspect the affected earlier answer',1018,603,510,24,P['teal'],True)
-    s.image('03-impact-first-card.png',1018,642,325,194.4)
-    s.text('Source turns\n+ authorship\n\nOriginal answers\nare preserved',1362,655,160,20,P['slate'])
-    s.footer('Approach 70s  /  Demo: deterministic, synthetic')
+    s.text('Deterministic mode · synthetic example',405,834,640,21,P['slate'])
+    for y,title,description in [
+        (230,'1. Track context','Record the source turn and user or AI origin.'),
+        (370,'2. Review the change','Keep the old premise or accept the update.'),
+        (510,'3. Inspect affected answers','See which earlier outputs relied on the premise.'),
+        (650,'4. Repair selectively','Append one revised answer and preserve the originals.'),
+    ]:
+        s.text(title,1100,y,430,27,bold=True)
+        s.text(description,1100,y+47,420,25,P['slate'],line_height=34)
+    s.text('LLM modules: extraction, drift detection,\nand dependency tracing.',1100,790,430,21,P['slate'],line_height=28)
+    s.footer('')
     svgs.append(s.finalize())
 
     s=Slide(presentation,pdf,2)
-    s.text('CONTRIBUTION AND EVALUATION',80,48,1300,20,P['teal'],True)
-    s.text('Make context repair inspectable.',80,103,1450,58,bold=True)
-    s.rect(80,193,1440,87,P['navy'],radius=16)
-    s.text('Proposed contribution',105,209,460,19,'B9DFD6',True)
-    s.text('Evidence  →  changed premise  →  affected advice  →  user-selected repair',105,244,1380,29,P['white'],True)
+    s.text('3 / Contribution and evaluation',80,30,1200,19,P['teal'])
+    s.text('Contribution and evaluation',80,80,1220,51,heading=True)
+    s.header_rule()
+    s.text('Proposed contribution',80,222,1400,24,P['teal'],True)
+    s.text('Connect a changed premise to affected prior answers,\nwith provenance and user-selected repair.',80,266,1420,33,line_height=43)
 
-    s.rect(80,321,624,476,P['white'],P['line'],18)
-    s.text('IMPLEMENTED + PRELIMINARY CHECKS',106,347,570,19,P['teal'],True)
-    s.text('28 development cases',106,394,565,38,bold=True)
-    s.text('Recorded Claude component run',108,447,550,23,P['slate'])
-    s.text('14/14',106,496,250,51,P['teal'],True)
-    s.text('labeled changes detected',314,510,350,23,bold=True)
-    s.text('0/14',106,572,250,51,P['teal'],True)
-    s.text('non-change cases flagged',314,586,350,23,bold=True)
-    s.text('0.80',106,648,250,51,P['orange'],True)
-    s.text('extraction F1',314,662,350,23,bold=True)
-    s.text('Prompt-tuning cases; draft lexical labels.\nNot held-out or participant results.',108,727,555,22,P['slate'])
+    s.text('Prototype checks',80,405,620,32,bold=True)
+    s.text('28 synthetic development cases',80,465,650,28)
+    s.text('Drift: 14/14 labeled changes detected',80,515,650,28)
+    s.text('False alerts: 0/14 non-change cases',80,565,650,28)
+    s.text('Extraction F1: 0.80',80,615,650,28)
+    s.text('Recorded Claude component run.\nPrompt-tuning cases with draft labels;\nheld-out performance remains to be tested.',80,695,650,23,P['slate'],line_height=32)
 
-    s.text('PLANNED HCI EVALUATION',764,342,750,19,P['teal'],True)
-    for y,n,title,desc in [(390,'1','Conventional chat','Conversation only'),
-                           (484,'2','Provenance ledger','Context + source turns'),
-                           (578,'3','Full ContextCompass','Review + impact + selective repair')]:
-        s.rect(764,y,54,54,P['mint'],radius=12)
-        s.text(n,783,y+11,40,27,P['teal'],True)
-        s.text(title,838,y-1,680,29,bold=True)
-        s.text(desc,838,y+39,680,23,P['slate'])
-    s.text('Outcomes',764,693,750,23,P['teal'],True)
-    s.text('Stale-advice identification · appropriate repair\nPreservation of valid content · time · perceived effort',764,731,760,24,bold=True,line_height=33)
-    s.text('Separate tasks; counterbalanced order. User study not yet conducted.',80,817,1440,23,P['slate'])
-    s.footer('Evaluation 55s  /  Finish at 2:45')
+    s.text('Planned user study',850,405,670,32,bold=True)
+    s.text('Compare',850,465,670,23,P['slate'],True)
+    s.text('Conventional chat\nContext ledger\nFull ContextCompass',850,505,670,28,line_height=39)
+    s.text('Measure',850,650,670,23,P['slate'],True)
+    s.text('Correct identification and repair\nPreserved advice, time, perceived effort',850,690,680,28,line_height=39)
+    s.text('Separate tasks; counterbalanced order.\nParticipant study not yet conducted.',850,790,680,23,P['slate'],line_height=30)
+    s.footer('')
     svgs.append(s.finalize())
     pdf.save()
     presentation.save(ROOT/'ContextCompass_3min.pptx')
@@ -331,26 +352,27 @@ def build():
 
 def build_browser(svgs):
     slides='\n'.join(f'<section class="slide" id="slide-{i+1}" aria-hidden="{str(i!=0).lower()}">{svg}</section>' for i,svg in enumerate(svgs))
-    config=json.dumps({'durations':DURATIONS,'script':SCRIPT,'demoCue':64})
+    config=json.dumps({'durations':DURATIONS,'script':SCRIPT,'demoCue':64,'video':VIDEO})
     html='''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ContextCompass — 2:45 research presentation</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#12303d;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+@font-face{font-family:Roboto;src:url('assets/fonts/Roboto-Regular.ttf')}@font-face{font-family:Roboto;src:url('assets/fonts/Roboto-Bold.ttf');font-weight:700}@font-face{font-family:'Archivo Black';src:url('assets/fonts/ArchivoBlack-Regular.ttf')}
+*{box-sizing:border-box}body{margin:0;background:#e7e7e7;color:#111;font-family:Roboto,Arial,sans-serif;overflow:hidden}
 #stage{position:absolute;inset:0 0 57px;display:flex;align-items:center;justify-content:center}
-#canvas{position:relative;width:min(100vw,calc((100vh - 57px)*16/9));aspect-ratio:16/9;background:#f6f4ee}
+#canvas{position:relative;width:min(100vw,calc((100vh - 57px)*16/9));aspect-ratio:16/9;background:white}
 .slide{display:none;position:absolute;inset:0}.slide.active{display:block}.slide svg{width:100%;height:100%;display:block}
-#demo{position:absolute;left:7.9375%;top:31.6667%;width:50.375%;height:60.5778%;object-fit:contain;background:#12303d;display:none;z-index:3}
-#demo.visible{display:block}#demo-button{position:absolute;left:20.625%;top:85.7778%;width:25.4375%;height:4.7778%;border:0;background:#12303d;color:white;font-weight:700;font-size:clamp(10px,1.2vw,21px);border-radius:10px;z-index:4;display:none}
-#demo-button.visible{display:block}button{font:inherit;border:1px solid #69828b;border-radius:6px;background:transparent;color:white;padding:8px 11px;cursor:pointer}button:hover{background:#31505b}button:disabled{opacity:.4;cursor:default}
-#toolbar{position:absolute;bottom:0;width:100%;height:57px;display:flex;gap:10px;align-items:center;padding:8px 20px;background:#12303d;font-size:14px}
-#timer{font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap;font-weight:bold}#status{color:#b9dfd6}#progress{position:absolute;bottom:57px;left:0;height:3px;background:#66d3bc;transition:width .1s linear;width:0}
-#notes{position:absolute;top:0;right:0;max-width:540px;max-height:80vh;overflow:auto;background:#fff;color:#12303d;padding:28px;line-height:1.55;z-index:6;box-shadow:0 8px 50px #0005;display:none}#notes.open{display:block}#notes h2{margin-top:0}
+#demo{position:absolute;left:5%;top:23.888889%;width:60.625%;height:67.361111%;object-fit:contain;background:white;display:none;z-index:3}
+#demo.visible{display:block}#demo-button{position:absolute;left:5%;top:92.444444%;width:20%;height:3.4%;border:0;background:white;color:#1649ff;font-weight:700;font-size:clamp(10px,1.375vw,22px);border-radius:0;z-index:4;display:none;text-align:left;padding:0;text-decoration:underline}
+#demo-button.visible{display:block}button{font:inherit;border:1px solid #bbb;border-radius:3px;background:white;color:#111;padding:8px 11px;cursor:pointer}button:hover{background:#f1f1f1}button:disabled{opacity:.4;cursor:default}
+#toolbar{position:absolute;bottom:0;width:100%;height:57px;display:flex;gap:10px;align-items:center;padding:8px 20px;background:#f8f8f8;font-size:14px;border-top:1px solid #ccc}
+#timer{font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap;font-weight:bold}#status{color:#555}#progress{position:absolute;bottom:57px;left:0;height:3px;background:#1649ff;transition:width .1s linear;width:0}
+#notes{position:absolute;top:0;right:0;max-width:540px;max-height:80vh;overflow:auto;background:#fff;color:#111;padding:28px;line-height:1.55;z-index:6;box-shadow:0 8px 50px #0005;display:none}#notes.open{display:block}#notes h2{margin-top:0}
 @media print{body{background:white;overflow:visible}#stage,#canvas{display:block;position:static;width:100%;height:auto}.slide,.slide.active{display:block;position:relative;break-after:page;width:100vw;height:56.25vw}#toolbar,#progress,#notes,#demo,#demo-button{display:none!important}@page{size:landscape;margin:0}}
 </style></head><body>
 <main id="stage"><div id="canvas">''' +slides+'''
 <video id="demo" muted playsinline preload="auto" poster="assets/video-poster.png" aria-label="Recorded deterministic ContextCompass interface demonstration"><source src="assets/contextcompass-demo.mp4" type="video/mp4"></video>
-<button id="demo-button" type="button">Play 19s working demo</button></div></main>
+<button id="demo-button" type="button">Play demo (19 seconds)</button></div></main>
 <div id="progress"></div><nav id="toolbar" aria-label="Presentation controls">
 <button id="start">Start timed talk</button><button id="pause" disabled>Pause</button><button id="restart">Reset</button>
 <button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button>
@@ -383,6 +405,7 @@ demoButton.onclick=playDemo;$('toggle-notes').onclick=()=>$('notes').classList.t
 document.addEventListener('keydown',event=>{if(event.target.tagName==='BUTTON'&&event.key===' ')return;
 if(event.key==='ArrowRight')manual(index+1);if(event.key==='ArrowLeft')manual(index-1);if(event.key===' '){event.preventDefault();running?pause():start()}if(event.key.toLowerCase()==='r')reset();if(event.key.toLowerCase()==='n')$('notes').classList.toggle('open')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause()});
+const media=document.querySelector('#demo');media.style.left=`${config.video.x/16}%`;media.style.top=`${config.video.y/9}%`;media.style.width=`${config.video.width/16}%`;media.style.height=`${config.video.height/9}%`;
 show(0);setInterval(render,100);window.presentation={getState:()=>({index,elapsed:currentElapsed(),running,finished,demoStarted,total}),show:manual};
 </script></body></html>'''
     (ROOT/'index.html').write_text(html)

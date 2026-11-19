@@ -1,0 +1,545 @@
+<p:grpSp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:mv="urn:schemas-microsoft-com:mac:vml" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:pvml="urn:schemas-microsoft-com:office:powerpoint" xmlns:com="http://schemas.openxmlformats.org/drawingml/2006/compatibility" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" xmlns:ahyp="http://schemas.microsoft.com/office/drawing/2018/hyperlinkcolor">
+  <p:nvGrpSpPr>
+    <p:cNvPr id="104" name="Google Shape;104;p13"/>
+    <p:cNvGrpSpPr/>
+    <p:nvPr/>
+  </p:nvGrpSpPr>
+  <p:grpSpPr>
+    <a:xfrm>
+      <a:off x="13929043" y="7835296"/>
+      <a:ext cx="5418540" cy="3160815"/>
+      <a:chOff x="0" y="0"/>
+      <a:chExt cx="7224720" cy="4214420"/>
+    </a:xfrm>
+  </p:grpSpPr>
+  <p:grpSp>
+    <p:nvGrpSpPr>
+      <p:cNvPr id="105" name="Google Shape;105;p13"/>
+      <p:cNvGrpSpPr/>
+      <p:nvPr/>
+    </p:nvGrpSpPr>
+    <p:grpSpPr>
+      <a:xfrm>
+        <a:off x="0" y="0"/>
+        <a:ext cx="2408240" cy="2107210"/>
+        <a:chOff x="0" y="0"/>
+        <a:chExt cx="812800" cy="711200"/>
+      </a:xfrm>
+    </p:grpSpPr>
+    <p:sp>
+      <p:nvSpPr>
+        <p:cNvPr id="106" name="Google Shape;106;p13"/>
+        <p:cNvSpPr/>
+        <p:nvPr/>
+      </p:nvSpPr>
+      <p:spPr>
+        <a:xfrm>
+          <a:off x="0" y="0"/>
+          <a:ext cx="812800" cy="711200"/>
+        </a:xfrm>
+        <a:custGeom>
+          <a:rect b="b" l="l" r="r" t="t"/>
+          <a:pathLst>
+            <a:path extrusionOk="0" h="711200" w="812800">
+              <a:moveTo>
+                <a:pt x="406400" y="0"/>
+              </a:moveTo>
+              <a:lnTo>
+                <a:pt x="812800" y="711200"/>
+              </a:lnTo>
+              <a:lnTo>
+                <a:pt x="0" y="711200"/>
+              </a:lnTo>
+              <a:lnTo>
+                <a:pt x="406400" y="0"/>
+              </a:lnTo>
+              <a:close/>
+            </a:path>
+          </a:pathLst>
+        </a:custGeom>
+        <a:solidFill>
+          <a:srgbClr val="000000"/>
+        </a:solidFill>
+        <a:ln>
+          <a:noFill/>
+        </a:ln>
+      </p:spPr>
+    </p:sp>
+    <p:sp>
+      <p:nvSpPr>
+        <p:cNvPr id="107" name="Google Shape;107;p13"/>
+        <p:cNvSpPr txBox="1"/>
+        <p:nvPr/>
+      </p:nvSpPr>
+      <p:spPr>
+        <a:xfrm>
+          <a:off x="127000" y="273050"/>
+          <a:ext cx="558800" cy="387350"/>
+        </a:xfrm>
+        <a:prstGeom prst="rect">
+          <a:avLst/>
+        </a:prstGeom>
+        <a:noFill/>
+        <a:ln>
+          <a:noFill/>
+        </a:ln>
+      </p:spPr>
+      <p:txBody>
+        <a:bodyPr anchorCtr="0" anchor="ctr" bIns="50800" lIns="50800" spcFirstLastPara="1" rIns="50800" wrap="square" tIns="50800">
+          <a:noAutofit/>
+        </a:bodyPr>
+        <a:lstStyle/>
+        <a:p>
+          <a:pPr indent="0" lvl="0" marL="0" marR="0" rtl="0" algn="ctr">
+            <a:lnSpc>
+              <a:spcPct val="186611"/>
+            </a:lnSpc>
+            <a:spcBef>
+              <a:spcPts val="0"/>
+            </a:spcBef>
+            <a:spcAft>
+              <a:spcPts val="0"/>
+            </a:spcAft>
+            <a:buNone/>
+          </a:pPr>
+          <a:r>
+            <a:t/>
+          </a:r>
+          <a:endParaRPr b="0" i="0" sz="1800" u="none" cap="none" strike="noStrike">
+            <a:solidFill>
+              <a:schemeClr val="dk1"/>
+            </a:solidFill>
+            <a:latin typeface="Calibri"/>
+            <a:ea typeface="Calibri"/>
+            <a:cs typeface="Calibri"/>
+            <a:sym typeface="Calibri"/>
+          </a:endParaRPr>
+        </a:p>
+      </p:txBody>
+    </p:sp>
+  </p:grpSp>
+  <p:grpSp>
+    <p:nvGrpSpPr>
+      <p:cNvPr id="108" name="Google Shape;108;p13"/>
+      <p:cNvGrpSpPr/>
+      <p:nvPr/>
+    </p:nvGrpSpPr>
+    <p:grpSpPr>
+      <a:xfrm>
+        <a:off x="2408240" y="0"/>
+        <a:ext cx="2408240" cy="2107210"/>
+        <a:chOff x="0" y="0"/>
+        <a:chExt cx="812800" cy="711200"/>
+      </a:xfrm>
+    </p:grpSpPr>
+    <p:sp>
+      <p:nvSpPr>
+        <p:cNvPr id="109" name="Google Shape;109;p13"/>
+        <p:cNvSpPr/>
+        <p:nvPr/>
+      </p:nvSpPr>
+      <p:spPr>
+        <a:xfrm>
+          <a:off x="0" y="0"/>
+          <a:ext cx="812800" cy="711200"/>
+        </a:xfrm>
+        <a:custGeom>
+          <a:rect b="b" l="l" r="r" t="t"/>
+          <a:pathLst>
+            <a:path extrusionOk="0" h="711200" w="812800">
+              <a:moveTo>
+                <a:pt x="406400" y="0"/>
+              </a:moveTo>
+              <a:lnTo>
+                <a:pt x="812800" y="711200"/>
+              </a:lnTo>
+              <a:lnTo>
+                <a:pt x="0" y="711200"/>
+              </a:lnTo>
+              <a:lnTo>
+                <a:pt x="406400" y="0"/>
+              </a:lnTo>
+              <a:close/>
+            </a:path>
+          </a:pathLst>
+        </a:custGeom>
+        <a:solidFill>
+          <a:srgbClr val="1649FF"/>
+        </a:solidFill>
+        <a:ln>
+          <a:noFill/>
+        </a:ln>
+      </p:spPr>
+    </p:sp>
+    <p:sp>
+      <p:nvSpPr>
+        <p:cNvPr id="110" name="Google Shape;110;p13"/>
+        <p:cNvSpPr txBox="1"/>
+        <p:nvPr/>
+      </p:nvSpPr>
+      <p:spPr>
+        <a:xfrm>
+          <a:off x="127000" y="273050"/>
+          <a:ext cx="558800" cy="387350"/>
+        </a:xfrm>
+        <a:prstGeom prst="rect">
+          <a:avLst/>
+        </a:prstGeom>
+        <a:noFill/>
+        <a:ln>
+          <a:noFill/>
+        </a:ln>
+      </p:spPr>
+      <p:txBody>
+        <a:bodyPr anchorCtr="0" anchor="ctr" bIns="50800" lIns="50800" spcFirstLastPara="1" rIns="50800" wrap="square" tIns="50800">
+          <a:noAutofit/>
+        </a:bodyPr>
+        <a:lstStyle/>
+        <a:p>
+          <a:pPr indent="0" lvl="0" marL="0" marR="0" rtl="0" algn="ctr">
+            <a:lnSpc>
+              <a:spcPct val="186611"/>
+            </a:lnSpc>
+            <a:spcBef>
+              <a:spcPts val="0"/>
+            </a:spcBef>
+            <a:spcAft>
+              <a:spcPts val="0"/>
+            </a:spcAft>
+            <a:buNone/>
+          </a:pPr>
+          <a:r>
+            <a:t/>
+          </a:r>
+          <a:endParaRPr b="0" i="0" sz="1800" u="none" cap="none" strike="noStrike">
+            <a:solidFill>
+              <a:schemeClr val="dk1"/>
+            </a:solidFill>
+            <a:latin typeface="Calibri"/>
+            <a:ea typeface="Calibri"/>
+            <a:cs typeface="Calibri"/>
+            <a:sym typeface="Calibri"/>
+          </a:endParaRPr>
+        </a:p>
+      </p:txBody>
+    </p:sp>
+  </p:grpSp>
+  <p:grpSp>
+    <p:nvGrpSpPr>
+      <p:cNvPr id="111" name="Google Shape;111;p13"/>
+      <p:cNvGrpSpPr/>
+      <p:nvPr/>
+    </p:nvGrpSpPr>
+    <p:grpSpPr>
+      <a:xfrm>
+        <a:off x="1204120" y="2107210"/>
+        <a:ext cx="2408240" cy="2107210"/>
+        <a:chOff x="0" y="0"/>
+        <a:chExt cx="812800" cy="711200"/>
+      </a:xfrm>
+    </p:grpSpPr>
+    <p:sp>
+      <p:nvSpPr>
+        <p:cNvPr id="112" name="Google Shape;112;p13"/>
+        <p:cNvSpPr/>
+        <p:nvPr/>
+      </p:nvSpPr>
+      <p:spPr>
+        <a:xfrm>
+          <a:off x="0" y="0"/>
+          <a:ext cx="812800" cy="711200"/>
+        </a:xfrm>
+        <a:custGeom>
+          <a:rect b="b" l="l" r="r" t="t"/>
+          <a:pathLst>
+            <a:path extrusionOk="0" h="711200" w="812800">
+              <a:moveTo>
+                <a:pt x="406400" y="0"/>
+              </a:moveTo>
+              <a:lnTo>
+                <a:pt x="812800" y="711200"/>
+              </a:lnTo>
+              <a:lnTo>
+                <a:pt x="0" y="711200"/>
+              </a:lnTo>
+              <a:lnTo>
+                <a:pt x="406400" y="0"/>
+              </a:lnTo>
+              <a:close/>
+            </a:path>
+          </a:pathLst>
+        </a:custGeom>
+        <a:solidFill>
+          <a:srgbClr val="1649FF"/>
+        </a:solidFill>
+        <a:ln>
+          <a:noFill/>
+        </a:ln>
+      </p:spPr>
+    </p:sp>
+    <p:sp>
+      <p:nvSpPr>
+        <p:cNvPr id="113" name="Google Shape;113;p13"/>
+        <p:cNvSpPr txBox="1"/>
+        <p:nvPr/>
+      </p:nvSpPr>
+      <p:spPr>
+        <a:xfrm>
+          <a:off x="127000" y="273050"/>
+          <a:ext cx="558800" cy="387350"/>
+        </a:xfrm>
+        <a:prstGeom prst="rect">
+          <a:avLst/>
+        </a:prstGeom>
+        <a:noFill/>
+        <a:ln>
+          <a:noFill/>
+        </a:ln>
+      </p:spPr>
+      <p:txBody>
+        <a:bodyPr anchorCtr="0" anchor="ctr" bIns="50800" lIns="50800" spcFirstLastPara="1" rIns="50800" wrap="square" tIns="50800">
+          <a:noAutofit/>
+        </a:bodyPr>
+        <a:lstStyle/>
+        <a:p>
+          <a:pPr indent="0" lvl="0" marL="0" marR="0" rtl="0" algn="ctr">
+            <a:lnSpc>
+              <a:spcPct val="186611"/>
+            </a:lnSpc>
+            <a:spcBef>
+              <a:spcPts val="0"/>
+            </a:spcBef>
+            <a:spcAft>
+              <a:spcPts val="0"/>
+            </a:spcAft>
+            <a:buNone/>
+          </a:pPr>
+          <a:r>
+            <a:t/>
+          </a:r>
+          <a:endParaRPr b="0" i="0" sz="1800" u="none" cap="none" strike="noStrike">
+            <a:solidFill>
+              <a:schemeClr val="dk1"/>
+            </a:solidFill>
+            <a:latin typeface="Calibri"/>
+            <a:ea typeface="Calibri"/>
+            <a:cs typeface="Calibri"/>
+            <a:sym typeface="Calibri"/>
+          </a:endParaRPr>
+        </a:p>
+      </p:txBody>
+    </p:sp>
+  </p:grpSp>
+  <p:grpSp>
+    <p:nvGrpSpPr>
+      <p:cNvPr id="114" name="Google Shape;114;p13"/>
+      <p:cNvGrpSpPr/>
+      <p:nvPr/>
+    </p:nvGrpSpPr>
+    <p:grpSpPr>
+      <a:xfrm>
+        <a:off x="3612360" y="2107210"/>
+        <a:ext cx="2408240" cy="2107210"/>
+        <a:chOff x="0" y="0"/>
+        <a:chExt cx="812800" cy="711200"/>
+      </a:xfrm>
+    </p:grpSpPr>
+    <p:sp>
+      <p:nvSpPr>
+        <p:cNvPr id="115" name="Google Shape;115;p13"/>
+        <p:cNvSpPr/>
+        <p:nvPr/>
+      </p:nvSpPr>
+      <p:spPr>
+        <a:xfrm>
+          <a:off x="0" y="0"/>
+          <a:ext cx="812800" cy="711200"/>
+        </a:xfrm>
+        <a:custGeom>
+          <a:rect b="b" l="l" r="r" t="t"/>
+          <a:pathLst>
+            <a:path extrusionOk="0" h="711200" w="812800">
+              <a:moveTo>
+                <a:pt x="406400" y="0"/>
+              </a:moveTo>
+              <a:lnTo>
+                <a:pt x="812800" y="711200"/>
+              </a:lnTo>
+              <a:lnTo>
+                <a:pt x="0" y="711200"/>
+              </a:lnTo>
+              <a:lnTo>
+                <a:pt x="406400" y="0"/>
+              </a:lnTo>
+              <a:close/>
+            </a:path>
+          </a:pathLst>
+        </a:custGeom>
+        <a:solidFill>
+          <a:srgbClr val="1649FF"/>
+        </a:solidFill>
+        <a:ln>
+          <a:noFill/>
+        </a:ln>
+      </p:spPr>
+    </p:sp>
+    <p:sp>
+      <p:nvSpPr>
+        <p:cNvPr id="116" name="Google Shape;116;p13"/>
+        <p:cNvSpPr txBox="1"/>
+        <p:nvPr/>
+      </p:nvSpPr>
+      <p:spPr>
+        <a:xfrm>
+          <a:off x="127000" y="273050"/>
+          <a:ext cx="558800" cy="387350"/>
+        </a:xfrm>
+        <a:prstGeom prst="rect">
+          <a:avLst/>
+        </a:prstGeom>
+        <a:noFill/>
+        <a:ln>
+          <a:noFill/>
+        </a:ln>
+      </p:spPr>
+      <p:txBody>
+        <a:bodyPr anchorCtr="0" anchor="ctr" bIns="50800" lIns="50800" spcFirstLastPara="1" rIns="50800" wrap="square" tIns="50800">
+          <a:noAutofit/>
+        </a:bodyPr>
+        <a:lstStyle/>
+        <a:p>
+          <a:pPr indent="0" lvl="0" marL="0" marR="0" rtl="0" algn="ctr">
+            <a:lnSpc>
+              <a:spcPct val="186611"/>
+            </a:lnSpc>
+            <a:spcBef>
+              <a:spcPts val="0"/>
+            </a:spcBef>
+            <a:spcAft>
+              <a:spcPts val="0"/>
+            </a:spcAft>
+            <a:buNone/>
+          </a:pPr>
+          <a:r>
+            <a:t/>
+          </a:r>
+          <a:endParaRPr b="0" i="0" sz="1800" u="none" cap="none" strike="noStrike">
+            <a:solidFill>
+              <a:schemeClr val="dk1"/>
+            </a:solidFill>
+            <a:latin typeface="Calibri"/>
+            <a:ea typeface="Calibri"/>
+            <a:cs typeface="Calibri"/>
+            <a:sym typeface="Calibri"/>
+          </a:endParaRPr>
+        </a:p>
+      </p:txBody>
+    </p:sp>
+  </p:grpSp>
+  <p:grpSp>
+    <p:nvGrpSpPr>
+      <p:cNvPr id="117" name="Google Shape;117;p13"/>
+      <p:cNvGrpSpPr/>
+      <p:nvPr/>
+    </p:nvGrpSpPr>
+    <p:grpSpPr>
+      <a:xfrm>
+        <a:off x="4816480" y="0"/>
+        <a:ext cx="2408240" cy="2107210"/>
+        <a:chOff x="0" y="0"/>
+        <a:chExt cx="812800" cy="711200"/>
+      </a:xfrm>
+    </p:grpSpPr>
+    <p:sp>
+      <p:nvSpPr>
+        <p:cNvPr id="118" name="Google Shape;118;p13"/>
+        <p:cNvSpPr/>
+        <p:nvPr/>
+      </p:nvSpPr>
+      <p:spPr>
+        <a:xfrm>
+          <a:off x="0" y="0"/>
+          <a:ext cx="812800" cy="711200"/>
+        </a:xfrm>
+        <a:custGeom>
+          <a:rect b="b" l="l" r="r" t="t"/>
+          <a:pathLst>
+            <a:path extrusionOk="0" h="711200" w="812800">
+              <a:moveTo>
+                <a:pt x="406400" y="0"/>
+              </a:moveTo>
+              <a:lnTo>
+                <a:pt x="812800" y="711200"/>
+              </a:lnTo>
+              <a:lnTo>
+                <a:pt x="0" y="711200"/>
+              </a:lnTo>
+              <a:lnTo>
+                <a:pt x="406400" y="0"/>
+              </a:lnTo>
+              <a:close/>
+            </a:path>
+          </a:pathLst>
+        </a:custGeom>
+        <a:solidFill>
+          <a:srgbClr val="000000"/>
+        </a:solidFill>
+        <a:ln>
+          <a:noFill/>
+        </a:ln>
+      </p:spPr>
+    </p:sp>
+    <p:sp>
+      <p:nvSpPr>
+        <p:cNvPr id="119" name="Google Shape;119;p13"/>
+        <p:cNvSpPr txBox="1"/>
+        <p:nvPr/>
+      </p:nvSpPr>
+      <p:spPr>
+        <a:xfrm>
+          <a:off x="127000" y="273050"/>
+          <a:ext cx="558800" cy="387350"/>
+        </a:xfrm>
+        <a:prstGeom prst="rect">
+          <a:avLst/>
+        </a:prstGeom>
+        <a:noFill/>
+        <a:ln>
+          <a:noFill/>
+        </a:ln>
+      </p:spPr>
+      <p:txBody>
+        <a:bodyPr anchorCtr="0" anchor="ctr" bIns="50800" lIns="50800" spcFirstLastPara="1" rIns="50800" wrap="square" tIns="50800">
+          <a:noAutofit/>
+        </a:bodyPr>
+        <a:lstStyle/>
+        <a:p>
+          <a:pPr indent="0" lvl="0" marL="0" marR="0" rtl="0" algn="ctr">
+            <a:lnSpc>
+              <a:spcPct val="186611"/>
+            </a:lnSpc>
+            <a:spcBef>
+              <a:spcPts val="0"/>
+            </a:spcBef>
+            <a:spcAft>
+              <a:spcPts val="0"/>
+            </a:spcAft>
+            <a:buNone/>
+          </a:pPr>
+          <a:r>
+            <a:t/>
+          </a:r>
+          <a:endParaRPr b="0" i="0" sz="1800" u="none" cap="none" strike="noStrike">
+            <a:solidFill>
+              <a:schemeClr val="dk1"/>
+            </a:solidFill>
+            <a:latin typeface="Calibri"/>
+            <a:ea typeface="Calibri"/>
+            <a:cs typeface="Calibri"/>
+            <a:sym typeface="Calibri"/>
+          </a:endParaRPr>
+        </a:p>
+      </p:txBody>
+    </p:sp>
+  </p:grpSp>
+</p:grpSp>
