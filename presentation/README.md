@@ -23,6 +23,8 @@ The repository versions the builder, script content, documentation, and curated 
 
 Space starts or pauses; arrows change slides manually and pause the clock; **R** resets; **N** toggles notes. Notes appear on the same screen, so keep them closed when projecting. Switching away from the browser tab pauses the timer. Use **Reset** for a clean rehearsal. Keep the PDF and standalone MP4 available as fallbacks.
 
+The browser demo has its own **Pause demo / Resume demo** button beside the play link. This pauses the clip while the talk timer continues. The toolbar's **Pause** stops both the clock and the clip. **Play demo / Replay demo** is always available on slide 2 and restarts the clip, including after you leave and return to the slide or finish the talk.
+
 For PowerPoint, install the supplied [font files](assets/fonts/) if Archivo Black/Roboto are absent, enable **Use Timings** in Slide Show, and click the video on slide 2 at “In the demo…”. Clicking the movie thumbnail plays the embedded video; the labeled link also opens the adjacent MP4. Office-specific playback has not been tested on this machine because PowerPoint/Keynote is unavailable. The browser version is the tested playback route and loads its fonts locally. The PDF embeds its fonts. The PPTX contains all three slides, notes, an embedded MP4, and timing metadata; converting through another slide editor may alter media/timings.
 
 ## What the presentation claims
@@ -64,6 +66,8 @@ node presentation/scripts/capture_demo.cjs
 /tmp/contextcompass-presentation-venv/bin/python presentation/scripts/build_presentation.py
 PLAYWRIGHT_MODULE=/tmp/contextcompass-presentation-browser/node_modules/playwright \
 node presentation/scripts/verify_presentation.cjs
+PLAYWRIGHT_MODULE=/tmp/contextcompass-presentation-browser/node_modules/playwright \
+node presentation/scripts/verify_demo_controls.cjs
 ```
 
 The capture uses installed Google Chrome (override `CHROME_PATH` if needed), forwards only the isolated browser context's API calls to port 8011, and creates a fresh synthetic session. It does not load the real `.env`, export participant data, or alter the existing backend conversation. The verification script loads the offline deck and runs a real-time 165-second rehearsal to check transitions, local images, MP4 playback, and the final stop. Small verification summaries contain no conversation exports or credentials.

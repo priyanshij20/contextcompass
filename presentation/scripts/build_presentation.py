@@ -363,15 +363,16 @@ def build_browser(svgs):
 .slide{display:none;position:absolute;inset:0}.slide.active{display:block}.slide svg{width:100%;height:100%;display:block}
 #demo{position:absolute;left:5%;top:23.888889%;width:60.625%;height:67.361111%;object-fit:contain;background:white;display:none;z-index:3}
 #demo.visible{display:block}#demo-button{position:absolute;left:5%;top:92.444444%;width:20%;height:3.4%;border:0;background:white;color:#1649ff;font-weight:700;font-size:clamp(10px,1.375vw,22px);border-radius:0;z-index:4;display:none;text-align:left;padding:0;text-decoration:underline}
-#demo-button.visible{display:block}button{font:inherit;border:1px solid #bbb;border-radius:3px;background:white;color:#111;padding:8px 11px;cursor:pointer}button:hover{background:#f1f1f1}button:disabled{opacity:.4;cursor:default}
+#demo-button.visible{display:block}#demo-pause{position:absolute;left:53.4375%;top:91.777778%;width:12.1875%;height:4.222222%;font-size:clamp(10px,1.25vw,20px);z-index:4;display:none;padding:0 6px}#demo-pause.visible{display:block}button{font:inherit;border:1px solid #bbb;border-radius:3px;background:white;color:#111;padding:8px 11px;cursor:pointer}button:hover{background:#f1f1f1}button:disabled{opacity:.4;cursor:default}
 #toolbar{position:absolute;bottom:0;width:100%;height:57px;display:flex;gap:10px;align-items:center;padding:8px 20px;background:#f8f8f8;font-size:14px;border-top:1px solid #ccc}
 #timer{font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap;font-weight:bold}#status{color:#555}#progress{position:absolute;bottom:57px;left:0;height:3px;background:#1649ff;transition:width .1s linear;width:0}
 #notes{position:absolute;top:0;right:0;max-width:540px;max-height:80vh;overflow:auto;background:#fff;color:#111;padding:28px;line-height:1.55;z-index:6;box-shadow:0 8px 50px #0005;display:none}#notes.open{display:block}#notes h2{margin-top:0}
-@media print{body{background:white;overflow:visible}#stage,#canvas{display:block;position:static;width:100%;height:auto}.slide,.slide.active{display:block;position:relative;break-after:page;width:100vw;height:56.25vw}#toolbar,#progress,#notes,#demo,#demo-button{display:none!important}@page{size:landscape;margin:0}}
+@media print{body{background:white;overflow:visible}#stage,#canvas{display:block;position:static;width:100%;height:auto}.slide,.slide.active{display:block;position:relative;break-after:page;width:100vw;height:56.25vw}#toolbar,#progress,#notes,#demo,#demo-button,#demo-pause{display:none!important}@page{size:landscape;margin:0}}
 </style></head><body>
 <main id="stage"><div id="canvas">''' +slides+'''
 <video id="demo" muted playsinline preload="auto" poster="assets/video-poster.png" aria-label="Recorded deterministic ContextCompass interface demonstration"><source src="assets/contextcompass-demo.mp4" type="video/mp4"></video>
-<button id="demo-button" type="button">Play demo (19 seconds)</button></div></main>
+<button id="demo-button" type="button" aria-controls="demo">Play demo (19 seconds)</button>
+<button id="demo-pause" type="button" aria-controls="demo" disabled>Pause demo</button></div></main>
 <div id="progress"></div><nav id="toolbar" aria-label="Presentation controls">
 <button id="start">Start timed talk</button><button id="pause" disabled>Pause</button><button id="restart">Reset</button>
 <button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button>
@@ -379,28 +380,34 @@ def build_browser(svgs):
 <span id="status" role="status">Ready · 3 slides · 2:45 target</span><span id="timer" aria-live="off">0:00 / 2:45</span></nav>
 <aside id="notes" aria-label="Speaker notes"></aside>
 <script>const config='''+config+''';
-const slides=[...document.querySelectorAll('.slide')],video=document.querySelector('#demo'),demoButton=document.querySelector('#demo-button');
+const slides=[...document.querySelectorAll('.slide')],video=document.querySelector('#demo'),demoButton=document.querySelector('#demo-button'),demoPause=document.querySelector('#demo-pause');
 const $=id=>document.getElementById(id),total=config.durations.reduce((a,b)=>a+b,0);
-let index=0,elapsed=0,startedAt=0,running=false,finished=false,demoStarted=false;
+let index=0,elapsed=0,startedAt=0,running=false,finished=false,demoStarted=false,demoPausedByUser=false;
 function format(t){t=Math.floor(t);return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
 function currentElapsed(){return Math.min(total,elapsed+(running?(performance.now()-startedAt)/1000:0))}
-function playDemo(){demoStarted=true;video.currentTime=0;demoButton.classList.remove('visible');video.play().catch(()=>{demoButton.classList.add('visible');$('status').textContent='Click Play demo to allow video playback';})}
+function updateDemoControls(){
+demoButton.classList.toggle('visible',index===1);demoPause.classList.toggle('visible',index===1);
+demoButton.textContent=demoStarted?'Replay demo (19 seconds)':'Play demo (19 seconds)';
+demoPause.disabled=!demoStarted||video.ended;demoPause.textContent=demoStarted&&video.paused&&!video.ended?'Resume demo':'Pause demo';
+}
+function resumeDemo(){demoPausedByUser=false;video.play().catch(()=>{if(index===1)$('status').textContent='Click Play demo to allow video playback';}).finally(updateDemoControls)}
+function playDemo(){demoStarted=true;demoPausedByUser=false;video.currentTime=0;resumeDemo();updateDemoControls()}
+function toggleDemoPause(){if(video.paused){resumeDemo()}else{demoPausedByUser=true;video.pause()}updateDemoControls()}
 function show(n){index=Math.max(0,Math.min(2,n));slides.forEach((s,i)=>{s.classList.toggle('active',i===index);s.setAttribute('aria-hidden',String(i!==index))});
-video.classList.toggle('visible',index===1);demoButton.classList.toggle('visible',index===1&&!demoStarted);if(index!==1)video.pause();
+video.classList.toggle('visible',index===1);if(index!==1)video.pause();updateDemoControls();
 $('prev').disabled=index===0;$('next').disabled=index===2;$('notes').innerHTML=`<h2>Slide ${index+1}: ${['Problem','Approach','Contribution and evaluation'][index]}</h2><p>${config.script[index].split(String.fromCharCode(10)).join('</p><p>')}</p>`+(index===2?`<hr><p><small>Design credit (not spoken): Adapted from <a href="${config.templateUrl}" target="_blank" rel="noreferrer">Simple Minimalist Thesis Defense by SlidesCarnival</a>, under CC BY 4.0. Content and layout adapted for ContextCompass.</small></p>`:'');
 }
-function reset(){running=false;finished=false;elapsed=0;demoStarted=false;video.pause();video.currentTime=0;$('start').disabled=false;$('pause').disabled=true;$('pause').textContent='Pause';$('status').textContent='Ready · 3 slides · 2:45 target';show(0);render()}
-function start(){if(finished)reset();if(running)return;running=true;startedAt=performance.now();$('start').disabled=true;$('pause').disabled=false;$('pause').textContent='Pause';$('status').textContent='Timed talk running · stop by 2:45';}
+function reset(){running=false;finished=false;elapsed=0;demoStarted=false;demoPausedByUser=false;video.pause();video.currentTime=0;$('start').disabled=false;$('pause').disabled=true;$('pause').textContent='Pause';$('status').textContent='Ready · 3 slides · 2:45 target';show(0);render()}
+function start(){if(finished)reset();if(running)return;running=true;startedAt=performance.now();$('start').disabled=true;$('pause').disabled=false;$('pause').textContent='Pause';$('status').textContent='Timed talk running · stop by 2:45';if(index===1&&demoStarted&&!demoPausedByUser&&!video.ended)resumeDemo();}
 function pause(){if(running){elapsed=currentElapsed();running=false;video.pause();$('start').disabled=false;$('pause').disabled=true;$('status').textContent='Paused';}}
 function render(){const t=currentElapsed();$('timer').textContent=`${format(t)} / 2:45`;$('progress').style.width=`${t/total*100}%`;
 if(running){const expected=t<40?0:t<110?1:2;if(expected!==index)show(expected);
 if(t>=config.demoCue&&index===1&&!demoStarted)playDemo();
-if(index===1&&demoStarted&&video.paused&&!video.ended&&t>=config.demoCue&&t<config.demoCue+video.duration)video.play().catch(()=>{});
 if(t>=total){elapsed=total;running=false;finished=true;video.pause();$('pause').disabled=true;$('start').disabled=false;$('status').textContent='Finished at 2:45 · 15-second buffer';}}
 }
 function manual(n){pause();show(n)}
 $('start').onclick=start;$('pause').onclick=pause;$('restart').onclick=reset;$('next').onclick=()=>manual(index+1);$('prev').onclick=()=>manual(index-1);
-demoButton.onclick=playDemo;$('toggle-notes').onclick=()=>$('notes').classList.toggle('open');$('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+demoButton.onclick=playDemo;demoPause.onclick=toggleDemoPause;for(const event of ['play','pause','ended','loadedmetadata'])video.addEventListener(event,updateDemoControls);$('toggle-notes').onclick=()=>$('notes').classList.toggle('open');$('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 document.addEventListener('keydown',event=>{if(event.target.tagName==='BUTTON'&&event.key===' ')return;
 if(event.key==='ArrowRight')manual(index+1);if(event.key==='ArrowLeft')manual(index-1);if(event.key===' '){event.preventDefault();running?pause():start()}if(event.key.toLowerCase()==='r')reset();if(event.key.toLowerCase()==='n')$('notes').classList.toggle('open')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause()});
