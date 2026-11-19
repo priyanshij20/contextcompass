@@ -2,7 +2,7 @@
 
 Prepared for a presentation on November 19, 2026. **Three slides, 2:45 target**, with a 15-second buffer under the three-minute limit. The recorded demo is part of the approach section's time, not an extra presentation segment.
 
-The current design adapts SlidesCarnival's [Simple Minimalist Thesis Defense](https://www.slidescarnival.com/template/minimalist-thesis-defense/21360), available for Google Slides and PowerPoint. It uses the template's Archivo Black/Roboto fonts, black-and-blue accents, geometric motif, and plain research layouts. The demo occupies most of slide 2; the static image shows the completed selective repair. See [template attribution and font licenses](template/README.md). The final slide includes a small attribution, so there is no extra credits slide.
+The current design adapts SlidesCarnival's [Simple Minimalist Thesis Defense](https://www.slidescarnival.com/template/minimalist-thesis-defense/21360), available for Google Slides and PowerPoint. It uses the template's Archivo Black/Roboto fonts, black-and-blue accents, geometric motif, and plain research layouts. The demo occupies most of slide 2; the static image shows the completed selective repair. The slides have no visible footer. Template credit is retained in the speaker notes, file metadata, and [accompanying attribution and font licenses](template/README.md).
 
 The repository versions the builder, script content, documentation, and curated synthetic capture media. Following the project's rule against committing build output, the generated PPTX/PDF/browser deck, notes export, previews, verification summaries, and ZIP remain local. **In a fresh checkout, run the rebuild command below before opening the generated files.**
 
@@ -11,19 +11,19 @@ The repository versions the builder, script content, documentation, and curated 
 - [Editable PowerPoint](ContextCompass_3min.pptx): three slides, speaker notes, embedded MP4, and slide timings of 40/70/55 seconds.
 - [PDF fallback](ContextCompass_3min.pdf): three static pages with actual interface images. The recording cannot play inside the PDF.
 - [Browser presentation](index.html): offline deck with a timer, automatic slide transitions, and a timed video cue. Open in Chrome; no application server or API credential is needed. Keep the adjacent `assets/` folder with it.
-- [Speaker script and likely questions](speaker_notes.md): 310 spoken words plus separate Q&A preparation.
+- [Speaker script and likely questions](speaker_notes.md): 301 spoken words, written around the travel example, plus separate Q&A preparation.
 - [19-second working demo](assets/contextcompass-demo.mp4): actual React/FastAPI interaction, using an isolated deterministic engine and synthetic travel messages.
 - [Slide previews](previews/): PNGs for quick review.
 
 ## Rehearse and present
 
 1. Open `index.html` in Chrome. Click **Fullscreen**, then **Start timed talk** when you begin speaking. The clock starts with your opening words.
-2. Slide 1 runs from **0:00–0:40**. Slide 2 runs **0:40–1:50**. The silent demo starts automatically at **1:04**, while you narrate the example. Slide 3 runs **1:50–2:45**.
+2. Slide 1 runs from **0:00–0:40**. Slide 2 runs **0:40–1:50**. The silent demo starts automatically at **0:58**, around “In the demo…”. Slide 3 runs **1:50–2:45**.
 3. Keep talking over the clip. Do not wait for it to finish before continuing. The deck stops advancing at 2:45, leaving the last slide visible for questions; it does not stop you speaking, so rehearse aloud once.
 
 Space starts or pauses; arrows change slides manually and pause the clock; **R** resets; **N** toggles notes. Notes appear on the same screen, so keep them closed when projecting. Switching away from the browser tab pauses the timer. Use **Reset** for a clean rehearsal. Keep the PDF and standalone MP4 available as fallbacks.
 
-For PowerPoint, install the supplied [font files](assets/fonts/) if Archivo Black/Roboto are absent, enable **Use Timings** in Slide Show, and click the video on slide 2 at “Here is the working interface.” Clicking the movie thumbnail plays the embedded video; the labeled link also opens the adjacent MP4. Office-specific playback has not been tested on this machine because PowerPoint/Keynote is unavailable. The browser version is the tested playback route and loads its fonts locally. The PDF embeds its fonts. The PPTX contains all three slides, notes, an embedded MP4, and timing metadata; converting through another slide editor may alter media/timings.
+For PowerPoint, install the supplied [font files](assets/fonts/) if Archivo Black/Roboto are absent, enable **Use Timings** in Slide Show, and click the video on slide 2 at “In the demo…”. Clicking the movie thumbnail plays the embedded video; the labeled link also opens the adjacent MP4. Office-specific playback has not been tested on this machine because PowerPoint/Keynote is unavailable. The browser version is the tested playback route and loads its fonts locally. The PDF embeds its fonts. The PPTX contains all three slides, notes, an embedded MP4, and timing metadata; converting through another slide editor may alter media/timings.
 
 ## What the presentation claims
 

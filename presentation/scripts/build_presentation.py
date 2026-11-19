@@ -35,22 +35,28 @@ W, H = 1600, 900
 P = {'paper':'FFFFFF', 'navy':'111111', 'teal':'1649FF', 'mint':'F1F3F8',
      'slate':'555555', 'line':'D9D9D9', 'white':'FFFFFF', 'orange':'111111'}
 TEMPLATE_URL = 'https://www.slidescarnival.com/template/minimalist-thesis-defense/21360'
+DESIGN_CREDIT = ('Design credit (not spoken): Adapted from Simple Minimalist Thesis Defense '
+                 f'by SlidesCarnival, {TEMPLATE_URL}, under CC BY 4.0 '
+                 '(https://creativecommons.org/licenses/by/4.0/). Content and layout adapted for ContextCompass.')
 VIDEO = {'x':80, 'y':215, 'width':970, 'height':606.25}
 
 SCRIPT = [
-"""I'm Priyanshi Jain, and this is ContextCompass.
-In a long AI conversation, requirements change, but earlier recommendations can still depend on an outdated premise.
-Imagine a trip budget of a thousand dollars, including the hotel. Later, your employer will pay for the hotel separately. Which earlier hotel and trip-length recommendations need updating?
-The HCI problem is the user's work of finding those dependencies and deciding what to repair.
-My research asks whether making this chain visible helps people recover accurately, with less effort.""",
-"""ContextCompass connects four actions: track context, review a change, inspect its impact, and repair a selected answer.
-The ledger records context with source turns and user or AI authorship. Separate structured LLM modules extract context, detect revisions, and trace which outputs relied on a changed premise.
-Here is the working interface, using a deterministic travel scenario. The reimbursement message proposes a change. I can keep the old constraint or accept it. Acceptance reveals two affected answers. I repair only the hotel recommendation. The original remains in history, and the trip-length answer still awaits review.
-This selective, user-controlled workflow is the key design. Claude uses the same interface. The dependency links are model judgments for users to inspect, rather than access to the model's internal reasoning.""",
-"""The proposed contribution is an auditable path from a changed premise to affected advice and a user-chosen repair.
-In a recorded run on twenty-eight development cases, the prototype detected fourteen labeled changes, with no false alerts among fourteen non-change cases. Extraction F1 was point eight. These are preliminary component checks, not held-out results.
-Next, I'll compare conventional chat, a provenance ledger, and full ContextCompass using separate tasks and counterbalanced order.
-I'll measure correctly identified stale advice, appropriate repairs that preserve valid content, completion time, and perceived effort. The participant study has not been conducted. Evaluating the combined workflow is the next milestone.""",
+"""Hi, I'm Priyanshi. My project is ContextCompass.
+Imagine planning a trip with an AI assistant. Your thousand-dollar budget includes the hotel, so that shapes its hotel and trip-length recommendations.
+Later, your employer agrees to pay for the hotel separately.
+Now some of the earlier advice may need to change, and you have to figure out which parts.
+That's the problem I'm calling assumption drift. I'm looking at how people can find and update affected advice without rereading the whole conversation.""",
+"""Here's how ContextCompass handles that example.
+The panel on the right tracks the important details and where they came from. Three LLM modules extract context, detect changes, and trace which answers used it.
+In the demo, the reimbursement message brings up this review. I can keep the old budget or accept the update.
+When I accept, I see two earlier answers that depended on that budget. I choose to update only the hotel recommendation.
+The revised answer is added to the chat. The original is preserved, and the trip-length answer is still available for review.
+This recording uses deterministic mode so the interaction is repeatable. Claude uses the same interface.
+So I can update the answer I need while keeping the rest of the conversation in place.""",
+"""My contribution is connecting a changed detail to the advice it affected, with the user choosing what to update.
+In twenty-eight synthetic development examples, the AI components found all fourteen labeled changes, with no false alerts on the fourteen non-change examples. Extraction F1 was point eight.
+For the user evaluation, I'll compare ordinary chat, a context ledger, and full ContextCompass. I'll measure whether people fix the right answers, preserve useful advice, and use less time and effort.
+The question is whether making these connections visible actually makes a long AI conversation easier to manage.""",
 ]
 DURATIONS = [40, 70, 55]
 TITLES = ['Research problem', 'Research approach', 'Contribution and evaluation']
@@ -173,22 +179,14 @@ class Slide:
         self.pdf.drawImage(str(path),x,H-y-h,w,h,mask='auto')
         self.svg.append(f'<image href="assets/{escape(filename)}" x="{x}" y="{y}" width="{w}" height="{h}"/>')
 
-    def footer(self,label):
-        self.text('ContextCompass · Priyanshi Jain',80,873,620,17,P['slate'])
-        if self.index==2:
-            credit=self.text('Template adapted from SlidesCarnival · CC BY 4.0',760,875,670,15,P['slate'])
-            credit.click_action.hyperlink.address=TEMPLATE_URL
-            self.pdf.linkURL(TEMPLATE_URL,(760,H-893,1430,H-875),relative=0)
-            self.svg[-1]=f'<a href="{TEMPLATE_URL}" target="_blank" rel="noreferrer">{self.svg[-1]}</a>'
-        self.text(str(self.index+1),1490,873,45,18,P['slate'])
-
     def header_rule(self):
         self.line(80,177,1520,177,P['navy'],2)
         self.rect(76,173,10,10,P['navy'])
         self.rect(1516,173,10,10,P['navy'])
 
     def finalize(self):
-        self.slide.notes_slide.notes_text_frame.text=SCRIPT[self.index]
+        notes=SCRIPT[self.index]+('\n\n'+DESIGN_CREDIT if self.index==2 else '')
+        self.slide.notes_slide.notes_text_frame.text=notes
         transition=OxmlElement('p:transition')
         transition.set('advClick','1');transition.set('advTm',str(DURATIONS[self.index]*1000))
         self.slide._element.insert_element_before(transition,'p:timing','p:extLst')
@@ -244,18 +242,20 @@ def build():
     presentation.core_properties.title='ContextCompass: Making assumption drift visible and repairable'
     presentation.core_properties.author='Priyanshi Jain'
     presentation.core_properties.subject='Three-minute HCI research presentation'
+    presentation.core_properties.comments=f'Adapted from Simple Minimalist Thesis Defense by SlidesCarnival; {TEMPLATE_URL}; CC BY 4.0.'
     pdf=pdfcanvas.Canvas(str(ROOT/'ContextCompass_3min.pdf'),pagesize=(960,540))
     pdf.setTitle(presentation.core_properties.title);pdf.setAuthor('Priyanshi Jain');pdf.scale(.6,.6)
+    pdf.setSubject(DESIGN_CREDIT)
     svgs=[]
 
     s=Slide(presentation,pdf,0)
     s.text('1 / Research problem',80,30,1200,19,P['teal'])
     s.text('ContextCompass',80,68,1220,64,heading=True)
-    s.text('Tracking and repairing assumption drift in AI conversations',82,139,1220,27,P['slate'])
+    s.text('Updating AI advice when the plan changes',82,139,1220,27,P['slate'])
     s.header_rule()
-    s.text('Earlier advice can become stale.',80,258,610,43,bold=True,line_height=52)
-    s.text('A new requirement can invalidate recommendations made earlier in a long conversation.',80,402,610,30,line_height=41)
-    s.text('The user has to find which answers depended on the old premise.',80,570,610,30,line_height=41)
+    s.text('A new detail can change old advice.',80,258,610,43,bold=True,line_height=52)
+    s.text('In a long chat, a change of plans can make earlier recommendations out of date.',80,402,610,30,line_height=41)
+    s.text('People have to work out which earlier answers were affected. This is assumption drift.',80,570,610,30,line_height=41)
 
     s.text('Example: planning a trip',850,255,650,27,bold=True)
     s.text('Initial requirement',850,313,630,21,P['slate'])
@@ -265,8 +265,7 @@ def build():
     s.line(850,640,1518,640,P['line'],1)
     s.text('Which hotel and trip-length\nrecommendations need review?',850,665,670,29,bold=True,line_height=38)
     s.text('Research question',80,755,1400,21,P['teal'],True)
-    s.text('Can visible dependencies reduce repair effort while preserving valid advice?',80,795,1430,30,bold=True)
-    s.footer('')
+    s.text('Can people find and fix affected advice with less effort?',80,795,1430,30,bold=True)
     svgs.append(s.finalize())
 
     s=Slide(presentation,pdf,1)
@@ -284,38 +283,36 @@ def build():
     link.click_action.hyperlink.address='assets/contextcompass-demo.mp4'
     s.text('Deterministic mode · synthetic example',405,834,640,21,P['slate'])
     for y,title,description in [
-        (230,'1. Track context','Record the source turn and user or AI origin.'),
-        (370,'2. Review the change','Keep the old premise or accept the update.'),
-        (510,'3. Inspect affected answers','See which earlier outputs relied on the premise.'),
-        (650,'4. Repair selectively','Append one revised answer and preserve the originals.'),
+        (230,'1. Keep track of context','Keep the source message and author.'),
+        (370,'2. Check what changed','Accept the change or keep the earlier detail.'),
+        (510,'3. Find affected answers','See the earlier answers that used it.'),
+        (650,'4. Update one answer','Add a revised answer. Keep the original.'),
     ]:
         s.text(title,1100,y,430,27,bold=True)
         s.text(description,1100,y+47,420,25,P['slate'],line_height=34)
-    s.text('LLM modules: extraction, drift detection,\nand dependency tracing.',1100,790,430,21,P['slate'],line_height=28)
-    s.footer('')
+    s.text('Three LLM modules: context extraction,\ndrift detection, and dependency tracing.',1100,790,430,21,P['slate'],line_height=28)
     svgs.append(s.finalize())
 
     s=Slide(presentation,pdf,2)
     s.text('3 / Contribution and evaluation',80,30,1200,19,P['teal'])
     s.text('Contribution and evaluation',80,80,1220,51,heading=True)
     s.header_rule()
-    s.text('Proposed contribution',80,222,1400,24,P['teal'],True)
-    s.text('Connect a changed premise to affected prior answers,\nwith provenance and user-selected repair.',80,266,1420,33,line_height=43)
+    s.text('The contribution',80,222,1400,24,P['teal'],True)
+    s.text('Show where a detail came from and which answers used it.\nThe user decides what to update.',80,266,1420,33,line_height=43)
 
-    s.text('Prototype checks',80,405,620,32,bold=True)
+    s.text('Early prototype checks',80,405,620,32,bold=True)
     s.text('28 synthetic development cases',80,465,650,28)
     s.text('Drift: 14/14 labeled changes detected',80,515,650,28)
     s.text('False alerts: 0/14 non-change cases',80,565,650,28)
     s.text('Extraction F1: 0.80',80,615,650,28)
-    s.text('Recorded Claude component run.\nPrompt-tuning cases with draft labels;\nheld-out performance remains to be tested.',80,695,650,23,P['slate'],line_height=32)
+    s.text('Recorded Claude run on development examples.\nThese numbers describe the AI components.',80,695,650,23,P['slate'],line_height=32)
 
-    s.text('Planned user study',850,405,670,32,bold=True)
-    s.text('Compare',850,465,670,23,P['slate'],True)
+    s.text('User evaluation',850,405,670,32,bold=True)
+    s.text('Compare three interfaces',850,465,670,23,P['slate'],True)
     s.text('Conventional chat\nContext ledger\nFull ContextCompass',850,505,670,28,line_height=39)
-    s.text('Measure',850,650,670,23,P['slate'],True)
-    s.text('Correct identification and repair\nPreserved advice, time, perceived effort',850,690,680,28,line_height=39)
-    s.text('Separate tasks; counterbalanced order.\nParticipant study not yet conducted.',850,790,680,23,P['slate'],line_height=30)
-    s.footer('')
+    s.text("What I'll measure",850,650,670,23,P['slate'],True)
+    s.text('Finding and fixing the right answers\nUseful advice preserved; time and effort',850,690,680,28,line_height=39)
+    s.text('Counterbalanced tasks and order.\nConsistent model settings.',850,790,680,23,P['slate'],line_height=30)
     svgs.append(s.finalize())
     pdf.save()
     presentation.save(ROOT/'ContextCompass_3min.pptx')
@@ -323,28 +320,30 @@ def build():
     notes=['# ContextCompass — 2:45 speaker script',
            '', 'Exactly three slides. Target sections: 40s + 70s + 55s = **165 seconds**, with a 15-second buffer below the three-minute limit.',
            '', 'The 19-second clip is narrated within slide 2. Do not pause narration to watch it. At a comfortable pace, aim to finish the words a few seconds before each slide advances.',
-           '', 'Browser rehearsal: use **Start timed talk**. It advances at 0:40 and 1:50 and stops at 2:45. The demo starts 24 seconds into slide 2 (1:04 total).',
-           '', 'PowerPoint: use Slide Show and click the embedded video as you reach “Here is the working interface.” PowerPoint may require “Use Timings” to honor the slide timings; rehearse on the presentation computer. The browser deck is the tested timed fallback.', '']
+           '', 'Browser rehearsal: use **Start timed talk**. It advances at 0:40 and 1:50 and stops at 2:45. The demo starts 18 seconds into slide 2 (0:58 total), around “In the demo…”. Keep speaking over it.',
+           '', 'PowerPoint: use Slide Show and click the embedded video as you reach “In the demo…”. PowerPoint may require “Use Timings” to honor the slide timings; rehearse on the presentation computer. The browser deck is the tested timed fallback.', '']
     total=0
     for i,text in enumerate(SCRIPT):
         count=len(text.split());total+=count
         notes.extend([f'## Slide {i+1} — {TITLES[i]} ({DURATIONS[i]} seconds; {count} words)', '', text, ''])
     notes.extend([f'Total narration: **{total} words**. At 125–135 words/minute this is approximately {round(total/135*60)}–{round(total/125*60)} seconds before short pauses. Rehearse once with the timer.',
                   '', '## If interrupted or running late', '',
-                  'Move to slide 3 by 1:50. Keep the contribution, three conditions, and the fact that the user study is planned; omit the detailed component-score sentence if necessary. End by 2:45.',
+                  'Move to slide 3 by 1:50. Keep the contribution and the three-interface comparison; shorten the score explanation if needed. End by 2:45.',
                   '', '## Likely questions (outside the three-minute talk)', '',
-                  '- **Is this a memory system?** The focus is maintaining inspectable provenance and repairing affected prior outputs after a revision, rather than only retrieving past context.',
-                  '- **What is new?** The proposed contribution is the integrated evidence-to-impact-to-selective-repair interaction. Do not claim to be the first system to provide provenance, drift detection, or human control individually.',
-                  '- **What runs now?** React/FastAPI prototype, Claude/OpenAI structured adapters, deterministic mode, three fixed conditions, session persistence/export/replay, and user-selected repair.',
-                  '- **What do the scores mean?** One saved Claude run on 28 synthetic development fixtures used for prompt refinement. Drift uses labeled IDs; extraction uses draft lexical concept/category matching. Not held-out accuracy, and no measured human benefit yet.',
-                  '- **Do dependency edges reveal reasoning?** No. They are evidence-grounded model judgments of reliance and may be wrong or incomplete.',
-                  '- **Why a deterministic demo?** Reproducible interface behavior and no network dependency during the talk. The LLM path has separate recorded component checks. The clip is not presented as live Claude inference.',
-                  '- **What will be compared?** The combined full workflow against conventional chat and a cumulative read-only provenance ledger. Baseline replies use the same ordinary prompt. The study does not isolate a single widget; model waiting time will be reported separately.',
-                  '- **What remains before participants?** Adjudicated labels, reserved tasks, assignment and task-completion procedures, post-task questions, and a usability pilot. See ../docs/pilot_plan.md.',
+                  '- **How is this different from memory?** Remembering a detail is one part of it. ContextCompass also shows which earlier answers used that detail and lets me choose which answer to update.',
+                  '- **What is your contribution?** I am bringing source information, affected answers, and selective repair into one workflow. The research question is whether that combination helps people manage a changing conversation.',
+                  '- **What works now?** I can chat, inspect context, accept or keep a proposed change, and update one answer. Sessions are saved, and all three comparison conditions are available.',
+                  '- **What do the scores mean?** They come from one recorded Claude run on 28 synthetic development examples used to refine the prompts. They check the AI modules. Extraction uses draft concept/category labels, so the numbers depend on those labels.',
+                  '- **Are those user-study results?** The reported numbers are component checks. The user comparison is the next evaluation phase: whether people fix the right answers and use less time and effort.',
+                  '- **Do the links show the model’s internal reasoning?** They are predictions about which details an answer used, supported by text from that answer. They can be wrong, so I show them for review.',
+                  '- **Why use a deterministic recording?** It makes the interaction repeatable and works offline. Claude uses the same controls; its component results are shown separately.',
+                  '- **What are you comparing?** Chat alone, chat with a read-only context ledger, and full ContextCompass. The chat and ledger baselines use the same reply prompt. The full condition also uses reviewed context and repair controls.',
+                  '- **Could model waiting time affect the comparison?** Yes. The conditions make different numbers of model calls, so I record inference durations as well as total task time.',
                   '', '## Background references (not extra slides)', '',
                   '- Amershi et al. (CHI 2019), [Guidelines for Human-AI Interaction](https://www.microsoft.com/en-us/research/wp-content/uploads/2019/01/Guidelines-for-Human-AI-Interaction-camera-ready.pdf): relevant foundations include correction and user control.',
                   '- Wu, Terry & Cai (CHI 2022), [AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Model Prompts](https://arxiv.org/abs/2110.01691): relevant prior work on inspectable, controllable LLM workflows. ContextCompass proposes an interaction centered on conversational revisions and prior-output repair.',
-                  '', 'These references motivate the design; they do not establish a global novelty claim.', ''])
+                  '', 'These references motivate the design; they do not establish a global novelty claim.',
+                  '', '## Design credit (not spoken)', '', DESIGN_CREDIT, ''])
     (ROOT/'speaker_notes.md').write_text('\n'.join(notes))
     print(json.dumps({'slides':3,'target_seconds':sum(DURATIONS),'narration_words':total,
                       'outputs':['ContextCompass_3min.pptx','ContextCompass_3min.pdf','index.html','speaker_notes.md']}))
@@ -352,7 +351,7 @@ def build():
 
 def build_browser(svgs):
     slides='\n'.join(f'<section class="slide" id="slide-{i+1}" aria-hidden="{str(i!=0).lower()}">{svg}</section>' for i,svg in enumerate(svgs))
-    config=json.dumps({'durations':DURATIONS,'script':SCRIPT,'demoCue':64,'video':VIDEO})
+    config=json.dumps({'durations':DURATIONS,'script':SCRIPT,'demoCue':58,'video':VIDEO,'templateUrl':TEMPLATE_URL})
     html='''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ContextCompass — 2:45 research presentation</title>
@@ -388,7 +387,7 @@ function currentElapsed(){return Math.min(total,elapsed+(running?(performance.no
 function playDemo(){demoStarted=true;video.currentTime=0;demoButton.classList.remove('visible');video.play().catch(()=>{demoButton.classList.add('visible');$('status').textContent='Click Play demo to allow video playback';})}
 function show(n){index=Math.max(0,Math.min(2,n));slides.forEach((s,i)=>{s.classList.toggle('active',i===index);s.setAttribute('aria-hidden',String(i!==index))});
 video.classList.toggle('visible',index===1);demoButton.classList.toggle('visible',index===1&&!demoStarted);if(index!==1)video.pause();
-$('prev').disabled=index===0;$('next').disabled=index===2;$('notes').innerHTML=`<h2>Slide ${index+1}: ${['Problem','Approach','Contribution and evaluation'][index]}</h2><p>${config.script[index].split(String.fromCharCode(10)).join('</p><p>')}</p>`;
+$('prev').disabled=index===0;$('next').disabled=index===2;$('notes').innerHTML=`<h2>Slide ${index+1}: ${['Problem','Approach','Contribution and evaluation'][index]}</h2><p>${config.script[index].split(String.fromCharCode(10)).join('</p><p>')}</p>`+(index===2?`<hr><p><small>Design credit (not spoken): Adapted from <a href="${config.templateUrl}" target="_blank" rel="noreferrer">Simple Minimalist Thesis Defense by SlidesCarnival</a>, under CC BY 4.0. Content and layout adapted for ContextCompass.</small></p>`:'');
 }
 function reset(){running=false;finished=false;elapsed=0;demoStarted=false;video.pause();video.currentTime=0;$('start').disabled=false;$('pause').disabled=true;$('pause').textContent='Pause';$('status').textContent='Ready · 3 slides · 2:45 target';show(0);render()}
 function start(){if(finished)reset();if(running)return;running=true;startedAt=performance.now();$('start').disabled=true;$('pause').disabled=false;$('pause').textContent='Pause';$('status').textContent='Timed talk running · stop by 2:45';}
