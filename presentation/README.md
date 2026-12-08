@@ -1,8 +1,8 @@
 # ContextCompass — three-slide presentation
 
-Prepared for a presentation on November 19, 2026. **Three slides, 2:45 target**, with a 15-second buffer under the three-minute limit. The recorded demo is part of the approach section's time, not an extra presentation segment.
+Revised for the December 2026 final submission. **Three slides, 2:45 target**, with a 15-second buffer under the three-minute limit. The 19-second demo plays during the approach section. The separate [submission walkthrough](../submission/README.md) runs three minutes.
 
-The current design adapts SlidesCarnival's [Simple Minimalist Thesis Defense](https://www.slidescarnival.com/template/minimalist-thesis-defense/21360), available for Google Slides and PowerPoint. It uses the template's Archivo Black/Roboto fonts, black-and-blue accents, geometric motif, and plain research layouts. The demo occupies most of slide 2; the static image shows the completed selective repair. The slides have no visible footer. Template credit is retained in the speaker notes, file metadata, and [accompanying attribution and font licenses](template/README.md).
+The current design adapts SlidesCarnival's [Simple Minimalist Thesis Defense](https://www.slidescarnival.com/template/minimalist-thesis-defense/21360), available for Google Slides and PowerPoint. It uses the template's Archivo Black/Roboto fonts, black-and-blue accents, geometric motif, and plain research layouts. The demo occupies most of slide 2, and its poster shows the impact panel after the user accepts the update. The slides have no visible footer. Template credit is retained in the speaker notes, file metadata, and [accompanying attribution and font licenses](template/README.md).
 
 The repository versions the builder, script content, documentation, and curated synthetic capture media. Following the project's rule against committing build output, the generated PPTX/PDF/browser deck, notes export, previews, verification summaries, and ZIP remain local. **In a fresh checkout, run the rebuild command below before opening the generated files.**
 
@@ -11,7 +11,7 @@ The repository versions the builder, script content, documentation, and curated 
 - [Editable PowerPoint](ContextCompass_3min.pptx): three slides, speaker notes, embedded MP4, and slide timings of 40/70/55 seconds.
 - [PDF fallback](ContextCompass_3min.pdf): three static pages with actual interface images. The recording cannot play inside the PDF.
 - [Browser presentation](index.html): offline deck with a timer, automatic slide transitions, and a timed video cue. Open in Chrome; no application server or API credential is needed. Keep the adjacent `assets/` folder with it.
-- [Speaker script and likely questions](speaker_notes.md): 320 spoken words, written around the travel example, plus separate Q&A preparation.
+- [Speaker script and likely questions](speaker_notes.md): 322 spoken words, written around the travel example, plus separate Q&A preparation.
 - [19-second working demo](assets/contextcompass-demo.mp4): actual React/FastAPI interaction, using an isolated deterministic engine and synthetic travel messages.
 - [Slide previews](previews/): PNGs for quick review.
 
@@ -25,13 +25,13 @@ Space starts or pauses; arrows change slides manually and pause the clock; **R**
 
 The demo sits in a separate window frame with a title bar, border, and shadow in all three formats. The browser version has its own **Pause demo / Resume demo** button beside the play link. This pauses the clip while the talk timer continues. The toolbar's **Pause** stops both the clock and the clip. **Play demo / Replay demo** is always available on slide 2 and restarts the clip, including after you leave and return to the slide or finish the talk.
 
-For PowerPoint, install the supplied [font files](assets/fonts/) if Archivo Black/Roboto are absent, enable **Use Timings** in Slide Show, and click the video on slide 2 at “In the demo…”. Clicking the movie thumbnail plays the embedded video; the labeled link also opens the adjacent MP4. Office-specific playback has not been tested on this machine because PowerPoint/Keynote is unavailable. The browser version is the tested playback route and loads its fonts locally. The PDF embeds its fonts. The PPTX contains all three slides, notes, an embedded MP4, and timing metadata; converting through another slide editor may alter media/timings.
+For PowerPoint, install the supplied [font files](assets/fonts/) if Archivo Black/Roboto are absent, enable **Use Timings** in Slide Show, and click the embedded video on slide 2 at “In the demo…”. Office-specific playback has not been tested on this machine because PowerPoint/Keynote is unavailable. The browser version is the tested playback route and loads its fonts locally. The PDF embeds its fonts. The PPTX contains all three slides, notes, an embedded MP4, and timing metadata. The PDF shows the two affected answers in a still image.
 
 ## What the presentation claims
 
 The interface, structured LLM modules, deterministic mode, three fixed study conditions, and session logging are implemented. The clip shows the real deterministic interface and makes **no live provider request**. It demonstrates a proposed change, two affected answers, and one selective repair that preserves originals and leaves another answer available.
 
-Slide 3's model numbers are from an existing recorded Claude component run, not the demo recording: 28 **development** cases, 14/14 labeled changes found, no false flags among 14 non-change cases, extraction F1 0.80. These cases informed prompt tuning. They are **not held-out or participant results**. See [evaluation evidence and limitations](evaluation_evidence.md).
+Slide 3 reports both the deterministic browser walkthrough and a recorded Claude component run. Across 28 **development** cases, the model found 14/14 labeled changes, raised no false flags among 14 non-change cases, matched 35/35 expected dependency links, and achieved extraction F1 0.80. These cases informed prompt tuning. See [evaluation evidence and limitations](evaluation_evidence.md).
 
 The participant study remains planned. The [pilot preparation document](../docs/pilot_plan.md) supplies candidate reserved tasks, a manual counterbalanced assignment table, explicit completion timing, and draft scoring/effort questions. Independent adjudication, final task/protocol decisions, and participant data collection remain research work. This presentation does not claim that effort or accuracy has already improved.
 

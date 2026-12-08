@@ -42,10 +42,9 @@ VIDEO = {'x':80, 'y':228, 'width':970, 'height':606.25}
 
 SCRIPT = [
 """Hi everyone, I'm Priyanshi, and this is ContextCompass.
-Imagine planning a trip with an AI assistant. Your thousand-dollar budget includes the hotel, so that shapes its hotel and trip-length recommendations.
-Later, your employer agrees to pay for the hotel separately.
-Now some of the earlier advice may need to change, and you have to figure out which parts.
-That's the problem I'm calling assumption drift. I'm looking at how people can find and update affected advice without rereading the whole conversation.""",
+Imagine planning a trip with an AI assistant. Your thousand-dollar budget includes the hotel, so that shapes where it suggests staying and for how long.
+Then your employer offers to cover the hotel separately. The old advice is still in the chat. Which parts should you go back and change?
+I call this assumption drift. I wanted to see whether we could make those earlier answers easier to find and fix.""",
 """Here's how ContextCompass handles that example.
 The panel on the right tracks the important details and where they came from. Three LLM modules extract context, detect changes, and trace which answers used it.
 In the demo, the reimbursement message brings up this review. I can keep the old budget or accept the update.
@@ -53,10 +52,9 @@ When I accept, I see two earlier answers that depended on that budget. I choose 
 The revised answer is added to the chat. The original is preserved, and the trip-length answer is still available for review.
 This recording uses deterministic mode so the interaction is repeatable. Claude uses the same interface.
 So I can update the answer I need while keeping the rest of the conversation in place.""",
-"""My contribution is connecting a changed detail to the advice it affected, with the user choosing what to update.
-In twenty-eight synthetic development examples, the AI components found all fourteen labeled changes, with no false alerts on the fourteen non-change examples. Extraction F1 was point eight.
-Next, I'll compare regular chat, chat with a list of important details, and full ContextCompass. Each person will try all three on different tasks, with the order changed from person to person. I'll measure whether people fix the right answers, preserve useful advice, and use less time and effort.
-The question is whether making these connections visible actually makes a long AI conversation easier to manage.""",
+"""I tested two parts of the prototype. In the browser, I checked that updating the hotel recommendation kept the original turns and left the trip-length answer available.
+In a separate Claude run on twenty-eight synthetic development cases, all fourteen labeled changes were found and there were no false alerts. It matched all thirty-five expected links to earlier answers. Extraction was less consistent, with an F1 score of point eight.
+Those cases helped shape the prompts. To test how the interface works for people, I've designed a pilot comparing regular chat, chat with a list of key details, and full ContextCompass. I'd look at which answers people fix, what they keep, and how much effort it takes.""",
 ]
 DURATIONS = [40, 70, 55]
 TITLES = ['Research problem', 'Research approach', 'Contribution and evaluation']
@@ -265,7 +263,7 @@ def build():
     s.line(850,640,1518,640,P['line'],1)
     s.text('Which hotel and trip-length\nrecommendations need review?',850,665,670,29,bold=True,line_height=38)
     s.text('Research question',80,755,1400,21,P['teal'],True)
-    s.text('Can people find and fix affected advice with less effort?',80,795,1430,30,bold=True)
+    s.text('Can people find and fix the right answers with less effort?',80,795,1430,30,bold=True)
     svgs.append(s.finalize())
 
     s=Slide(presentation,pdf,1)
@@ -281,14 +279,11 @@ def build():
     s.text('ContextCompass demo',140,195,720,20,P['slate'])
     s.line(69,222,1061,222,'D2D7DD',1)
     video_x,video_y,video_width,video_height=(VIDEO[k] for k in ['x','y','width','height'])
-    s.image('video-poster.png',video_x,video_y,video_width,video_height)
-    movie=s.slide.shapes.add_movie(str(ASSETS/'contextcompass-demo.mp4'),Inches(video_x/120),
+    s.image('03-impact.png',video_x,video_y,video_width,video_height)
+    s.slide.shapes.add_movie(str(ASSETS/'contextcompass-demo.mp4'),Inches(video_x/120),
           Inches(video_y/120),Inches(video_width/120),Inches(video_height/120),
-          poster_frame_image=str(ASSETS/'video-poster.png'),mime_type='video/mp4')
-    # The embedded movie plays on click in PowerPoint. Browser deck has an
-    # explicitly tested timed cue; Office playback cannot be verified here.
-    link=s.text('Play demo (19 seconds)',80,847,320,22,P['teal'],True)
-    link.click_action.hyperlink.address='assets/contextcompass-demo.mp4'
+          poster_frame_image=str(ASSETS/'03-impact.png'),mime_type='video/mp4')
+    s.text('Embedded demo · 19 seconds',80,847,320,22,P['teal'],True)
     s.text('Deterministic mode · synthetic example',405,849,640,21,P['slate'])
     for y,title,description in [
         (230,'1. Keep track of context','Keep the source message and author.'),
@@ -308,19 +303,20 @@ def build():
     s.text('The contribution',80,222,1400,24,P['teal'],True)
     s.text('Show where a detail came from and which answers used it.\nThe user decides what to update.',80,266,1420,33,line_height=43)
 
-    s.text('Early prototype checks',80,405,620,32,bold=True)
-    s.text('28 synthetic development cases',80,465,650,28)
-    s.text('Drift: 14/14 labeled changes detected',80,515,650,28)
-    s.text('False alerts: 0/14 non-change cases',80,565,650,28)
-    s.text('Extraction F1: 0.80',80,615,650,28)
-    s.text('Recorded Claude run on development examples.\nThese numbers describe the AI components.',80,695,650,23,P['slate'],line_height=32)
+    s.text('Claude component results',80,401,660,32,bold=True)
+    s.text('28 synthetic cases used in development',80,454,670,25,P['slate'])
+    s.text('14/14 labeled changes detected',80,506,670,28)
+    s.text('0/14 non-change cases flagged',80,557,670,28)
+    s.text('35/35 expected dependency links matched',80,608,700,28)
+    s.text('0.80 extraction F1',80,659,670,28)
+    s.text('Dependency scoring used fixed answers.',80,724,700,22,P['slate'])
 
-    s.text('User evaluation',850,405,670,32,bold=True)
-    s.text('Compare three interfaces',850,465,670,23,P['slate'],True)
-    s.text('Regular chat\nChat with a list of key details\nFull ContextCompass',850,505,670,28,line_height=39)
-    s.text("What I'll measure",850,650,670,23,P['slate'],True)
-    s.text('Finding and fixing the right answers\nUseful advice preserved; time and effort',850,690,680,28,line_height=39)
-    s.text('Different tasks; the order varies by person.\nThe same model in each version.',850,790,680,23,P['slate'],line_height=30)
+    s.text('Browser walkthrough',850,401,660,32,bold=True)
+    s.text('One revised answer. Both originals preserved.\nThe other answer stayed available for repair.',850,456,680,27,line_height=38)
+    s.line(850,559,1520,559,P['line'],1)
+    s.text('Proposed user study',850,585,660,32,bold=True)
+    s.text('Regular chat, chat with a list of key details,\nand the full ContextCompass workflow.',850,640,680,27,line_height=38)
+    s.text('Measure repair accuracy, preservation of\nuseful advice, time, and effort.',850,746,680,25,P['slate'],line_height=34)
     svgs.append(s.finalize())
     pdf.save()
     presentation.save(ROOT/'ContextCompass_3min.pptx')
@@ -378,7 +374,7 @@ def build_browser(svgs):
 @media print{body{background:white;overflow:visible}#stage,#canvas{display:block;position:static;width:100%;height:auto}.slide,.slide.active{display:block;position:relative;break-after:page;width:100vw;height:56.25vw}#toolbar,#progress,#notes,#demo,#demo-button,#demo-pause{display:none!important}@page{size:landscape;margin:0}}
 </style></head><body>
 <main id="stage"><div id="canvas">''' +slides+'''
-<video id="demo" muted playsinline preload="auto" poster="assets/video-poster.png" aria-label="Recorded deterministic ContextCompass interface demonstration"><source src="assets/contextcompass-demo.mp4" type="video/mp4"></video>
+<video id="demo" muted playsinline preload="auto" poster="assets/03-impact.png" aria-label="Recorded deterministic ContextCompass interface demonstration"><source src="assets/contextcompass-demo.mp4" type="video/mp4"></video>
 <button id="demo-button" type="button" aria-controls="demo">Play demo (19 seconds)</button>
 <button id="demo-pause" type="button" aria-controls="demo" disabled>Pause demo</button></div></main>
 <div id="progress"></div><nav id="toolbar" aria-label="Presentation controls">

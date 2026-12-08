@@ -2,7 +2,7 @@
 
 ContextCompass is a human-centered conversational interface for detecting and repairing assumption drift in long-form AI conversations.
 
-This starter implements the first vertical slice of the project:
+The research prototype includes:
 
 - chat interface
 - visible context ledger (goals, constraints, preferences, assumptions)
@@ -12,6 +12,10 @@ This starter implements the first vertical slice of the project:
 - user-controlled keep / update / repair actions
 
 The backend supports a deterministic demo engine and an opt-in structured LLM intelligence layer. Deterministic mode remains the default, so early HCI pilots can run without model variability or credentials. Both modes use the same `ContextEngine`, REST routes, public state models, and interaction design.
+
+## Final submission
+
+The [submission guide](submission/README.md) describes the three-minute system walkthrough, revised slides, and [research report](submission/report.html). The report documents the deterministic walkthrough and the recorded Claude component benchmark. The participant comparison is a proposed study.
 
 ## Architecture
 
@@ -33,6 +37,19 @@ FastAPI REST API
              +-- Dependency tracing + transitive impact
              +-- Conversation + selective repair generation
 ```
+
+## Code structure
+
+| Path | Responsibility |
+| --- | --- |
+| [frontend/src/App.tsx](frontend/src/App.tsx), [SessionLaunch.tsx](frontend/src/SessionLaunch.tsx) | React conversation, session setup, context list, proposed-change review, and repair controls. |
+| [frontend/src/api.ts](frontend/src/api.ts), [impact.ts](frontend/src/impact.ts), [study.ts](frontend/src/study.ts) | HTTP and session handling, grouping affected answers, and condition-specific capabilities. |
+| [backend/app/main.py](backend/app/main.py), [models.py](backend/app/models.py) | FastAPI routes and shared request, response, and state contracts. |
+| [backend/app/engine.py](backend/app/engine.py), [config.py](backend/app/config.py) | Conversation state, deterministic rules, review decisions, repair, and provider selection. |
+| [backend/app/intelligence/](backend/app/intelligence/) | Structured extraction, drift detection, dependency tracing, answer generation, and provider adapters. |
+| [backend/app/sessions.py](backend/app/sessions.py), [storage.py](backend/app/storage.py) | Session assignment and recovery, SQLite checkpoints, and experiment logs. |
+| [backend/evaluation/](backend/evaluation/), [backend/tests/](backend/tests/), [frontend/tests/](frontend/tests/) | Synthetic fixtures and scoring, offline validation, and automated regression checks. |
+| [docs/](docs/), [presentation/](presentation/), [submission/](submission/) | Study protocol and pilot plan, slide and capture sources, and final report and video sources. |
 
 ## Demo scenario
 
