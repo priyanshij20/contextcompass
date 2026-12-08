@@ -3,7 +3,6 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const cues = require('../demo-cues.json');
 
 const target = process.env.CAPTURE_DIR || '/tmp/contextcompass-final/capture';
 const backend = process.env.DEMO_BACKEND || 'http://127.0.0.1:8013';
@@ -78,7 +77,7 @@ async function run() {
       return response.json();
     }
     await page.addStyleTag({content: overlayStyle});
-    await page.evaluate(captions => {
+    await page.evaluate(() => {
       const mount = (id, html) => {
         const element = document.createElement('div');
         element.id = id;
@@ -95,15 +94,14 @@ async function run() {
         pointer.style.left = `${event.clientX}px`;
         pointer.style.top = `${event.clientY}px`;
       });
-      window.startDemoCaptions = () => {
-        for (const [second, line] of captions) setTimeout(() => {
-          caption.textContent = line;
-        }, second * 1000);
-      };
-    }, cues);
+      // The video builder uses this marker to align the start of the capture.
+      window.startDemoMarker = () => setTimeout(() => {
+        caption.textContent = 'ContextCompass';
+      }, 1000);
+    });
 
     const zero = Date.now();
-    await page.evaluate(() => window.startDemoCaptions());
+    await page.evaluate(() => window.startDemoMarker());
     const at = async second => {
       const delay = zero + second * 1000 - Date.now();
       if (delay > 0) await page.waitForTimeout(delay);

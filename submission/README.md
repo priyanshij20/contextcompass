@@ -2,12 +2,12 @@
 
 | Item | Submission file |
 | --- | --- |
-| Three-minute system video | `dist/ContextCompass_System_Walkthrough.mp4` |
+| Three-minute system video | `dist/ContextCompass_System_Walkthrough.mp4` and [timed voiceover script](voiceover.md) |
 | Source code and architecture README | [priyanshij20/contextcompass](https://github.com/priyanshij20/contextcompass) |
 | Revised slides | `dist/ContextCompass_Revised_Slides.pptx` |
 | Research report | `dist/ContextCompass_Research_Report.pdf` |
 
-The video shows a fictional travel conversation in the running React/FastAPI prototype. It follows the budget from its source turn to a proposed change, shows two affected answers, and repairs the hotel recommendation while preserving the originals. The recording uses the deterministic engine, timed captions, and local text-to-speech. The [report source](report.html) describes that walkthrough and the recorded [Claude component benchmark](../presentation/evaluation_evidence.md). The [formative study](../docs/pilot_plan.md) is proposed.
+The video shows a fictional travel conversation in the running React/FastAPI prototype. It follows the budget from its source turn to a proposed change, shows two affected answers, and repairs the hotel recommendation while preserving the originals. The MP4 has no audio track. Record your narration over it using the [timed script](voiceover.md) and submit the narrated export. The [report source](report.html) describes that walkthrough and the recorded [Claude component benchmark](../presentation/evaluation_evidence.md). The [formative study](../docs/pilot_plan.md) is proposed.
 
 The presentation still has three slides and a 2:45 target. It includes an embedded 19-second clip and a static screenshot in the PDF export. Use the separate three-minute MP4 for the system-video submission. The source repository is private, so reviewers need GitHub access to open the link.
 
@@ -32,4 +32,4 @@ PLAYWRIGHT_MODULE=/tmp/contextcompass-presentation-browser/node_modules/playwrig
 /tmp/contextcompass-presentation-venv/bin/python submission/scripts/build_video.py
 ```
 
-The narration build uses macOS `say` and the Tara voice. Set `DEMO_VOICE` to select another installed voice. The [caption and narration cues](demo-cues.json) are timed in seconds.
+The slide and report illustrations are crops from the actual deterministic prototype. The old hotel reply is visible at about 0:58, the two affected answers at 1:56, and the revised reply with the remaining card at 2:41.

@@ -42,19 +42,16 @@ VIDEO = {'x':80, 'y':228, 'width':970, 'height':606.25}
 
 SCRIPT = [
 """Hi everyone, I'm Priyanshi, and this is ContextCompass.
-Imagine planning a trip with an AI assistant. Your thousand-dollar budget includes the hotel, so that shapes where it suggests staying and for how long.
-Then your employer offers to cover the hotel separately. The old advice is still in the chat. Which parts should you go back and change?
-I call this assumption drift. I wanted to see whether we could make those earlier answers easier to find and fix.""",
-"""Here's how ContextCompass handles that example.
-The panel on the right tracks the important details and where they came from. Three LLM modules extract context, detect changes, and trace which answers used it.
-In the demo, the reimbursement message brings up this review. I can keep the old budget or accept the update.
-When I accept, I see two earlier answers that depended on that budget. I choose to update only the hotel recommendation.
-The revised answer is added to the chat. The original is preserved, and the trip-length answer is still available for review.
-This recording uses deterministic mode so the interaction is repeatable. Claude uses the same interface.
-So I can update the answer I need while keeping the rest of the conversation in place.""",
-"""I tested two parts of the prototype. In the browser, I checked that updating the hotel recommendation kept the original turns and left the trip-length answer available.
-In a separate Claude run on twenty-eight synthetic development cases, all fourteen labeled changes were found and there were no false alerts. It matched all thirty-five expected links to earlier answers. Extraction was less consistent, with an F1 score of point eight.
-Those cases helped shape the prompts. To test how the interface works for people, I've designed a pilot comparing regular chat, chat with a list of key details, and full ContextCompass. I'd look at which answers people fix, what they keep, and how much effort it takes.""",
+The reply on this slide suggests a hotel under a hundred and forty dollars a night. That's because I told the assistant that lodging comes out of a thousand-dollar trip budget.
+Then my employer offers to reimburse the hotel. The room price limit might no longer make sense, and the chat still shows it.
+I call that assumption drift. My question is how people can tell which earlier answers need another look.""",
+"""The panel beside the chat records my budget with the turn where I said it. That lets me check the source before deciding whether the assistant has understood the change.
+In the demo, I send the reimbursement message. The system shows the old and proposed budgets side by side. I accept the change and see two earlier replies to check. I update the hotel reply and leave the trip-length reply for later.
+The new reply appears at the bottom of the chat. I can still open the original and see exactly what it said.
+This clip uses fixed rules so I can show the same steps each time. In LLM mode, the model picks out details, checks for changes, and looks for earlier answers that relied on them.""",
+"""The reply on the right is what happened after I clicked update. The nightly cap is gone, and the trip-length card is still open.
+I also ran Claude on twenty-eight examples I used while developing the prompts. It found all fourteen labeled changes and raised no alerts on the cases where nothing changed. It matched thirty-five expected links. Extracting details was harder. That score was point eight F-one.
+What I want to know now is whether people fix the right things. My pilot compares ordinary chat, chat with a visible list of details, and the full interface. I'd look at what people fix, what advice they keep, and how much effort it takes.""",
 ]
 DURATIONS = [40, 70, 55]
 TITLES = ['Research problem', 'Research approach', 'Contribution and evaluation']
@@ -249,26 +246,25 @@ def build():
     s=Slide(presentation,pdf,0)
     s.text('1 / Research problem',80,30,1200,19,P['teal'])
     s.text('ContextCompass',80,68,1220,64,heading=True)
-    s.text('Updating AI advice when the plan changes',82,139,1220,27,P['slate'])
+    s.text('When a change in plans makes AI advice stale',82,139,1220,27,P['slate'])
     s.header_rule()
-    s.text('A new detail can change old advice.',80,258,610,43,bold=True,line_height=52)
-    s.text('In a long chat, a change of plans can make earlier recommendations out of date.',80,402,610,30,line_height=41)
-    s.text('People have to work out which earlier answers were affected. This is assumption drift.',80,570,610,30,line_height=41)
+    s.text('At the start of the trip plan',80,246,590,26,P['slate'],True)
+    s.text('$1,000 for the trip,\nincluding the hotel',80,296,600,42,bold=True,line_height=52)
+    s.line(80,435,652,435,P['line'],2)
+    s.text('Later in the same chat',80,467,590,26,P['slate'],True)
+    s.text('“My employer will reimburse\nthe hotel separately.”',80,521,625,35,line_height=46)
 
-    s.text('Example: planning a trip',850,255,650,27,bold=True)
-    s.text('Initial requirement',850,313,630,21,P['slate'])
-    s.text('“$1,000 for the trip,\nincluding the hotel.”',850,354,630,35,line_height=45)
-    s.text('New information',850,479,630,21,P['slate'])
-    s.text('“My employer will reimburse\nthe hotel separately.”',850,520,650,35,line_height=45)
-    s.line(850,640,1518,640,P['line'],1)
-    s.text('Which hotel and trip-length\nrecommendations need review?',850,665,670,29,bold=True,line_height=38)
-    s.text('Research question',80,755,1400,21,P['teal'],True)
-    s.text('Can people find and fix the right answers with less effort?',80,795,1430,30,bold=True)
+    s.text('The old hotel reply is still in the chat',734,246,786,31,bold=True)
+    s.image('hotel-answer-before.png',731,321,789,128.21)
+    s.text('The nightly cap came from the original budget.',734,478,786,26,P['slate'])
+    s.text('Does the traveler need to revisit the advice about extra nights, too?',734,548,745,31,line_height=42)
+    s.text('Research question',80,724,1400,22,P['teal'],True)
+    s.text('Can people find which answers went out of date and fix them with less effort?',80,766,1430,31,bold=True)
     svgs.append(s.finalize())
 
     s=Slide(presentation,pdf,1)
     s.text('2 / Research approach',80,30,1200,19,P['teal'])
-    s.text('How ContextCompass works',80,80,1220,53,heading=True)
+    s.text('From a budget change to one revised reply',80,80,1250,46,heading=True)
     s.header_rule()
     # Frame the recording as a separate window, including its player controls.
     s.rect(74,196,994,695,'E6E8EC',radius=12)
@@ -279,44 +275,45 @@ def build():
     s.text('ContextCompass demo',140,195,720,20,P['slate'])
     s.line(69,222,1061,222,'D2D7DD',1)
     video_x,video_y,video_width,video_height=(VIDEO[k] for k in ['x','y','width','height'])
-    s.image('03-impact.png',video_x,video_y,video_width,video_height)
+    s.image('impact-demo-poster.png',video_x,video_y,video_width,video_height)
     s.slide.shapes.add_movie(str(ASSETS/'contextcompass-demo.mp4'),Inches(video_x/120),
           Inches(video_y/120),Inches(video_width/120),Inches(video_height/120),
-          poster_frame_image=str(ASSETS/'03-impact.png'),mime_type='video/mp4')
+          poster_frame_image=str(ASSETS/'impact-demo-poster.png'),mime_type='video/mp4')
     s.text('Embedded demo · 19 seconds',80,847,320,22,P['teal'],True)
     s.text('Deterministic mode · synthetic example',405,849,640,21,P['slate'])
     for y,title,description in [
-        (230,'1. Keep track of context','Keep the source message and author.'),
-        (370,'2. Check what changed','Accept the change or keep the earlier detail.'),
-        (510,'3. Find affected answers','See the earlier answers that used it.'),
-        (650,'4. Update one answer','Add a revised answer. Keep the original.'),
+        (240,'Where the budget came from','The panel points to the turn where I gave the budget.'),
+        (387,'What changed','I compare the two budgets and accept the update.'),
+        (534,'Which replies used it','The hotel and trip-length replies each get a card.'),
+        (681,'What I choose to fix','I update the hotel reply. The original stays in the chat.'),
     ]:
         s.text(title,1100,y,430,27,bold=True)
         s.text(description,1100,y+47,420,25,P['slate'],line_height=34)
-    s.text('Three LLM modules: context extraction,\ndrift detection, and dependency tracing.',1100,790,430,21,P['slate'],line_height=28)
     svgs.append(s.finalize())
 
     s=Slide(presentation,pdf,2)
     s.text('3 / Contribution and evaluation',80,30,1200,19,P['teal'])
-    s.text('Contribution and evaluation',80,80,1220,51,heading=True)
+    s.text('What worked in the prototype',80,80,1220,51,heading=True)
     s.header_rule()
-    s.text('The contribution',80,222,1400,24,P['teal'],True)
-    s.text('Show where a detail came from and which answers used it.\nThe user decides what to update.',80,266,1420,33,line_height=43)
+    s.text('Claude component check',80,226,660,35,bold=True)
+    s.text('28 synthetic cases used to refine the prompts',80,282,670,25,P['slate'])
+    s.text('14/14',80,346,200,32,P['teal'],True)
+    s.text('Labeled changes found',244,351,475,27)
+    s.text('0/14',80,408,200,32,P['teal'],True)
+    s.text('Unchanged cases flagged',244,413,475,27)
+    s.text('35/35',80,470,200,32,P['teal'],True)
+    s.text('Expected links to earlier replies',244,475,510,27)
+    s.text('0.80',80,532,200,32,P['teal'],True)
+    s.text('F1 for extracting details',244,537,475,27)
 
-    s.text('Claude component results',80,401,660,32,bold=True)
-    s.text('28 synthetic cases used in development',80,454,670,25,P['slate'])
-    s.text('14/14 labeled changes detected',80,506,670,28)
-    s.text('0/14 non-change cases flagged',80,557,670,28)
-    s.text('35/35 expected dependency links matched',80,608,700,28)
-    s.text('0.80 extraction F1',80,659,670,28)
-    s.text('Dependency scoring used fixed answers.',80,724,700,22,P['slate'])
-
-    s.text('Browser walkthrough',850,401,660,32,bold=True)
-    s.text('One revised answer. Both originals preserved.\nThe other answer stayed available for repair.',850,456,680,27,line_height=38)
-    s.line(850,559,1520,559,P['line'],1)
-    s.text('Proposed user study',850,585,660,32,bold=True)
-    s.text('Regular chat, chat with a list of key details,\nand the full ContextCompass workflow.',850,640,680,27,line_height=38)
-    s.text('Measure repair accuracy, preservation of\nuseful advice, time, and effort.',850,746,680,25,P['slate'],line_height=34)
+    s.text('Only the hotel reply was updated',802,226,718,35,bold=True)
+    s.image('hotel-answer-after.png',799,294,721,114.46)
+    s.text('The trip-length reply still has its own card.',802,428,717,26,P['slate'])
+    s.image('trip-answer-still-listed.png',798,479,542,186.15)
+    s.line(80,698,1520,698,P['line'],2)
+    s.text('Proposed user study',80,727,1430,29,bold=True)
+    s.text('Compare regular chat, chat with a list of key details, and ContextCompass.',80,774,1430,26)
+    s.text('Track which replies people fix, what advice they keep, and how much effort it takes.',80,815,1430,26)
     svgs.append(s.finalize())
     pdf.save()
     presentation.save(ROOT/'ContextCompass_3min.pptx')
@@ -374,7 +371,7 @@ def build_browser(svgs):
 @media print{body{background:white;overflow:visible}#stage,#canvas{display:block;position:static;width:100%;height:auto}.slide,.slide.active{display:block;position:relative;break-after:page;width:100vw;height:56.25vw}#toolbar,#progress,#notes,#demo,#demo-button,#demo-pause{display:none!important}@page{size:landscape;margin:0}}
 </style></head><body>
 <main id="stage"><div id="canvas">''' +slides+'''
-<video id="demo" muted playsinline preload="auto" poster="assets/03-impact.png" aria-label="Recorded deterministic ContextCompass interface demonstration"><source src="assets/contextcompass-demo.mp4" type="video/mp4"></video>
+<video id="demo" muted playsinline preload="auto" poster="assets/impact-demo-poster.png" aria-label="Recorded deterministic ContextCompass interface demonstration"><source src="assets/contextcompass-demo.mp4" type="video/mp4"></video>
 <button id="demo-button" type="button" aria-controls="demo">Play demo (19 seconds)</button>
 <button id="demo-pause" type="button" aria-controls="demo" disabled>Pause demo</button></div></main>
 <div id="progress"></div><nav id="toolbar" aria-label="Presentation controls">

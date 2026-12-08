@@ -2,7 +2,7 @@
 
 Revised for the December 2026 final submission. **Three slides, 2:45 target**, with a 15-second buffer under the three-minute limit. The 19-second demo plays during the approach section. The separate [submission walkthrough](../submission/README.md) runs three minutes.
 
-The current design adapts SlidesCarnival's [Simple Minimalist Thesis Defense](https://www.slidescarnival.com/template/minimalist-thesis-defense/21360), available for Google Slides and PowerPoint. It uses the template's Archivo Black/Roboto fonts, black-and-blue accents, geometric motif, and plain research layouts. The demo occupies most of slide 2, and its poster shows the impact panel after the user accepts the update. The slides have no visible footer. Template credit is retained in the speaker notes, file metadata, and [accompanying attribution and font licenses](template/README.md).
+The current design adapts SlidesCarnival's [Simple Minimalist Thesis Defense](https://www.slidescarnival.com/template/minimalist-thesis-defense/21360), available for Google Slides and PowerPoint. Slide 1 shows the original hotel advice. Slide 2's embedded clip and poster show the review workflow and both affected replies. Slide 3 shows the revised reply and the trip-length card still waiting for review. Template credit is retained in the speaker notes, file metadata, and [accompanying attribution and font licenses](template/README.md).
 
 The repository versions the builder, script content, documentation, and curated synthetic capture media. Following the project's rule against committing build output, the generated PPTX/PDF/browser deck, notes export, previews, verification summaries, and ZIP remain local. **In a fresh checkout, run the rebuild command below before opening the generated files.**
 
@@ -11,7 +11,7 @@ The repository versions the builder, script content, documentation, and curated 
 - [Editable PowerPoint](ContextCompass_3min.pptx): three slides, speaker notes, embedded MP4, and slide timings of 40/70/55 seconds.
 - [PDF fallback](ContextCompass_3min.pdf): three static pages with actual interface images. The recording cannot play inside the PDF.
 - [Browser presentation](index.html): offline deck with a timer, automatic slide transitions, and a timed video cue. Open in Chrome; no application server or API credential is needed. Keep the adjacent `assets/` folder with it.
-- [Speaker script and likely questions](speaker_notes.md): 322 spoken words, written around the travel example, plus separate Q&A preparation.
+- [Speaker script and likely questions](speaker_notes.md): 321 spoken words, written around the travel example, plus separate Q&A preparation. The longer submission walkthrough has its own [voiceover script](../submission/voiceover.md).
 - [19-second working demo](assets/contextcompass-demo.mp4): actual React/FastAPI interaction, using an isolated deterministic engine and synthetic travel messages.
 - [Slide previews](previews/): PNGs for quick review.
 
