@@ -1,18 +1,18 @@
 \section{Problem and motivation}
 
-In the demo, the assistant suggests a hotel in the \$100--\$140 per night range so that a \$1,000 budget can cover lodging and other expenses. It also advises against adding nights unless lodging gets cheaper. Later the traveler learns that the employer will cover the hotel separately. Should the nightly cap still guide the hotel search? Does the advice about extra nights still apply? Both answers remain in the thread.
+The assistant suggests a \$100--\$140 nightly rate for a hotel because the room and the rest of the trip share a \$1,000 budget. It also advises against adding nights unless lodging gets cheaper. Then the traveler learns that the employer will cover the hotel separately. The conversation still contains the price cap and the advice about extra nights. The traveler has to decide whether either still applies.
 
-I use \emph{assumption drift} to describe what happens when a detail changes after earlier advice has already relied on it. A current budget alone doesn't tell the traveler which answers to revisit. I wanted the review to begin with the actual message that changed the budget, then take the traveler to the replies where it mattered.
+I use \emph{assumption drift} for a change in a detail that an earlier answer already used. The new budget tells the traveler what to spend going forward. The old replies still need a second look. I designed the review to start with the message that changed the budget and lead to the replies that used it.
 
 \section{Related work and design rationale}
 
-Amershi et al. recommend making AI mistakes easy to correct and making the consequences of actions clear. I applied those ideas by showing a proposed change before accepting it and giving each affected reply its own repair button~\cite{amershi2019}. Liao et al. start from questions people ask about AI systems. The two questions I used were \textquotedblleft{}Where did this detail come from?\textquotedblright{} and \textquotedblleft{}Which reply used it?\textquotedblright{}~\cite{liao2020}.
+Amershi et al.'s guidance on making AI easy to correct shaped two parts of the interface. The user sees the proposed change before accepting it and can update one reply at a time~\cite{amershi2019}. Liao et al.'s work led me to ask \textquotedblleft{}Where did this detail come from?\textquotedblright{} and \textquotedblleft{}Which reply used it?\textquotedblright{}~\cite{liao2020}
 
-Wu et al.'s AI Chains lets users inspect and change intermediate LLM outputs. In this project, the intermediate item is a detail such as the budget, which can appear in several replies~\cite{wu2022}. Liu et al. found that the position of information can affect a model's ability to use it. ContextCompass addresses what the user can do when that information changes after a reply has been written~\cite{liu2024}.
+AI Chains gives users a way to inspect and edit intermediate model outputs~\cite{wu2022}. Here, a detail such as the budget can carry into several answers, so I made it something the user can inspect and change. Liu et al. found that a model's use of information can depend on where it appears in a long input~\cite{liu2024}. My project looks at what happens when the information itself changes.
 
 \section{Interaction design and implementation}
 
-Beside the chat, a panel lists details such as the budget, who supplied them, and the turn they came from. When the traveler mentions reimbursement, the review dialog shows the old budget, the proposed budget, and the message that prompted the change. Keeping the old budget closes the review. Accepting the new one marks the old budget as superseded and opens the list of affected answers (Figure~\ref{fig:review}).
+The panel beside the chat shows the budget, who supplied it, and the turn it came from. When the traveler mentions reimbursement, the review shows what they just said alongside the old and proposed budgets. They can keep the original budget rule or accept the proposed update and see which replies used the old budget (Figure~\ref{fig:review}).
 
 \begin{figure}[htbp]
 \centering
@@ -31,9 +31,9 @@ Beside the chat, a panel lists details such as the budget, who supplied them, an
 
 \subsection{How the system decides what to flag}
 
-The FastAPI backend runs the conversation engine, and the React and TypeScript frontend displays its state. In LLM mode, the extraction module records individual details with a quote from the source message. Drift detection checks whether a new message changes a detail already on record. Dependency tracing looks for text showing that an answer actually used the detail. For example, quoting an old budget to explain why it no longer applies does not count as relying on it.
+The React and TypeScript interface displays the conversation state managed by FastAPI. In LLM mode, one module pulls out details and quotes their sources. A second module checks whether a new message changes a recorded detail. The dependency tracer then looks for evidence that an earlier answer used that detail. If a reply quotes the old budget only to explain why it changed, the tracer treats the quote as a mention.
 
-The backend checks the returned data against typed schemas, known IDs, and source text. Accepting a change updates the context panel. Regenerating an answer adds a new turn. The engine rejects the revision if the tracer still links it to a superseded detail it was meant to fix. SQLite stores the conversation and action logs.
+The backend checks the model output against its schema, known IDs, and source text. Accepting a change updates the context panel. Updating a reply adds a new turn so both versions are visible. If the tracer still links the new reply to the old detail it was meant to fix, the engine rejects the update. SQLite stores the conversation and the record of actions.
 
 \subsection{Demo and model settings}
 
@@ -43,9 +43,9 @@ The video uses built-in deterministic rules so the same four messages produce th
 
 \subsection{Component benchmark}
 
-The November 6 Claude run used 28 synthetic development cases across seven domains. Fourteen cases changed an earlier detail and fourteen didn't. The latter included examples such as a hypothetical hotel reimbursement. Model and dataset details are in the \href{https://github.com/priyanshij20/contextcompass/blob/main/presentation/evaluation_evidence.md}{evaluation record}.
+I used 28 synthetic development cases across seven domains for the November 6 Claude run. Half changed a detail from an earlier message. The others included cases such as asking what might happen if the hotel were reimbursed. Model and dataset details are in the \href{https://github.com/priyanshij20/contextcompass/blob/main/presentation/evaluation_evidence.md}{evaluation record}.
 
-For extraction, a match required the expected concept and category. For drift and dependency tracing, the run compared the model's predicted context IDs with the labeled IDs. The tracer read fixed replies. The repair module received an already accepted reference change, and automated checks looked for specified updates and details that should stay.
+An extraction matched when the model found the expected concept and assigned it the expected category. For change detection and dependency tracing, I compared the predicted context IDs with the labeled IDs. The replies used to test the tracer were fixed. For repair, the task started with an approved reference change, and automated checks looked at what the revised answer changed or kept.
 
 \section{Results}
 
@@ -68,7 +68,7 @@ Repair & 14/14 automated rubrics passed & Accepted reference revisions \\
 
 \subsection{What changed in the browser}
 
-In a separate four-message test, accepting the reimbursement produced two cards. I regenerated the hotel answer and compared the conversation before and after. All four original assistant messages were still there, with the revised hotel reply added as turn 9. Only the trip-length card remained (Figure~\ref{fig:repair}).
+In the browser test, accepting the reimbursement brought up two cards. I clicked update on the hotel card. The revised reply appeared as turn 9, and I checked that the four original assistant messages were still in the chat. The trip-length card was still there (Figure~\ref{fig:repair}).
 
 \begin{figure}[htbp]
 \centering
@@ -87,16 +87,16 @@ In a separate four-message test, accepting the reimbursement produced two cards.
 
 \section{Discussion and limitations}
 
-Extraction was the weakest result under the draft labels. For example, the model sometimes called a request a decision where the labels called it a constraint. In three cases it split a detail into two, and the run counted the second item as extra. These differences matter because a missing or poorly described detail can hide a later change.
+Extraction had the lowest score. The model sometimes labeled a request as a decision where the draft labels called it a constraint. In three cases it split one expected detail in two, so the scoring counted the extra item. That distinction matters in the interface. If the system misses a detail or records it poorly, it can miss a later change.
 
-I used the same cases to refine the prompts, so the scores could look different on new conversations. Also, tracing dependencies in fixed replies doesn't tell us how the full system behaves if the extraction step misses something. The browser check establishes that the controls worked in the travel example. I did not collect data from participants.
+I refined the prompts on these cases, so the scores tell me how the components did on familiar examples. The fixed-reply test also leaves open what happens when an earlier stage misses a detail. The travel walkthrough shows that the controls worked in that scenario. Whether people make better repairs or spend less time is a question for the pilot.
 
 \section{Proposed formative study}
 
 I propose a six-person pilot. Each person would try regular chat, chat with a list of key details and their sources, and the full ContextCompass interface. I would vary the order and give people different tasks in each version. In one candidate task, a venue bans screens after the assistant has suggested tablet activities for a museum visit. The model would stay the same across all three versions.
 
-Reviewers would first mark which replies relied on tablets and which advice could stay. I would compare those judgments with what people change, look for useful advice lost during a repair, and record time and self-reported effort. I would track model waiting time separately, since full ContextCompass can make more model calls per turn.
+For the museum task, reviewers would mark which replies rely on tablets and which advice still makes sense after the ban. I would compare those judgments with what people choose to change, check for useful advice lost in the update, and record time and reported effort. Model waiting time would be recorded separately because the full interface can make more calls per turn.
 
 \section{Conclusion}
 
-In the travel example, the traveler can remove a hotel price cap without asking the assistant to redo the trip plan. The pilot would test whether that control helps people find the replies that need attention and keep the advice they still want.
+The traveler removed the nightly price cap from the hotel reply and could come back to the trip-length reply later. The proposed study would test whether that choice helps people fix the replies that need attention while keeping the advice they can still use.
