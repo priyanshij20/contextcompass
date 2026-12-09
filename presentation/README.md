@@ -11,7 +11,7 @@ The repository versions the builder, script content, documentation, and curated 
 - [Editable PowerPoint](ContextCompass_3min.pptx): three slides, speaker notes, embedded MP4, and slide timings of 40/70/55 seconds.
 - [PDF fallback](ContextCompass_3min.pdf): three static pages with actual interface images. The recording cannot play inside the PDF.
 - [Browser presentation](index.html): offline deck with a timer, automatic slide transitions, and a timed video cue. Open in Chrome; no application server or API credential is needed. Keep the adjacent `assets/` folder with it.
-- [Speaker script and likely questions](speaker_notes.md): 321 spoken words, written around the travel example, plus separate Q&A preparation. The longer submission walkthrough has its own [voiceover script](../submission/voiceover.md).
+- [Speaker script and likely questions](speaker_notes.md): 318 spoken words, written around the travel example, plus separate Q&A preparation. The longer submission walkthrough has its own [voiceover script](../submission/voiceover.md).
 - [19-second working demo](assets/contextcompass-demo.mp4): actual React/FastAPI interaction, using an isolated deterministic engine and synthetic travel messages.
 - [Slide previews](previews/): PNGs for quick review.
 

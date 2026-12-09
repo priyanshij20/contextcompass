@@ -43,9 +43,8 @@ DESKTOP_DEMO = ASSETS / 'contextcompass-demo-powerpoint.mp4'
 
 SCRIPT = [
 """Hi everyone, I'm Priyanshi, and this is ContextCompass.
-The reply on this slide suggests a hotel under a hundred and forty dollars a night. That's because I told the assistant that lodging comes out of a thousand-dollar trip budget.
-Then my employer offers to reimburse the hotel. The room price limit might no longer make sense, and the chat still shows it.
-I call that assumption drift. My question is how people can tell which earlier answers need another look.""",
+The reply on this slide suggests a hotel under a hundred and forty dollars a night because lodging was part of my thousand-dollar budget. Then my employer offers to cover the hotel, and the old price limit is still in the chat.
+I call that assumption drift. It can also happen when a workshop moves online or a guide gets a new audience. Which earlier answers need another look?""",
 """The panel beside the chat records my budget with the turn where I said it. That lets me check the source before deciding whether the assistant has understood the change.
 In the demo, I send the reimbursement message. The system shows the old and proposed budgets side by side. I accept the change and see two earlier replies to check. I update the hotel reply and leave the trip-length reply for later.
 The new reply appears at the bottom of the chat. I can still open the original and see exactly what it said.
@@ -264,6 +263,7 @@ def build():
     s.image('hotel-answer-before.png',731,321,789,128.21)
     s.text('The nightly cap came from the original budget.',734,478,786,26,P['slate'])
     s.text('Does the traveler need to revisit the advice about extra nights, too?',734,548,745,31,line_height=42)
+    s.text('The same issue comes up when a workshop moves online\nor a guide gets a new audience.',734,641,786,23,P['slate'],line_height=29)
     s.text('Research question',80,724,1400,22,P['teal'],True)
     s.text('Can people find which answers went out of date and fix them with less effort?',80,766,1430,31,bold=True)
     svgs.append(s.finalize())

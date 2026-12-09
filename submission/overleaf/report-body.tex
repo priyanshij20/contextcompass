@@ -4,6 +4,8 @@ The assistant suggests a \$100--\$140 nightly rate for a hotel because the room 
 
 I use \emph{assumption drift} for a change in a detail that an earlier answer already used. The new budget tells the traveler what to spend going forward. The old replies still need a second look. I designed the review to start with the message that changed the budget and lead to the replies that used it.
 
+The hotel is one example. A workshop could move online after the assistant suggested activities for a physical room. A guide could switch from experienced readers to beginners after the assistant chose its terminology and examples. In each case, ContextCompass is designed to help people find the advice that depended on the original plan and decide what to update.
+
 \section{Related work and design rationale}
 
 Amershi et al.'s guidance on making AI easy to correct shaped two parts of the interface. The user sees the proposed change before accepting it and can update one reply at a time~\cite{amershi2019}. Liao et al.'s work led me to ask \textquotedblleft{}Where did this detail come from?\textquotedblright{} and \textquotedblleft{}Which reply used it?\textquotedblright{}~\cite{liao2020}
