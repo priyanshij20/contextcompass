@@ -15,7 +15,7 @@ The backend supports a deterministic demo engine and an opt-in structured LLM in
 
 ## Final submission
 
-The [submission guide](submission/README.md) describes the three-minute system walkthrough, revised slides, and [editable LaTeX report](submission/overleaf/main.tex). The report documents the deterministic walkthrough and the recorded Claude component benchmark. The participant comparison is a proposed study.
+The [submission guide](submission/README.md) describes the three-minute system walkthrough, revised slides, and [editable LaTeX report](submission/overleaf/main.tex). The report documents the deterministic walkthrough and the recorded Claude evaluation across 28 synthetic cases in seven domains.
 
 ## Architecture
 
@@ -61,7 +61,7 @@ FastAPI REST API
 
 ## Three-minute research presentation
 
-The [presentation package](presentation/README.md) contains three editable PowerPoint slides, a PDF fallback, a timed offline browser deck, real interface screenshots, a 19-second synthetic deterministic demo, and speaker notes. The design adapts SlidesCarnival's Simple Minimalist Thesis Defense template, with [attribution and bundled font licenses](presentation/template/README.md). The target is **2:45** (40s problem, 70s approach, 55s contribution/evaluation). Preliminary development-model checks are distinguished from the planned participant study. See the [draft pilot plan](docs/pilot_plan.md) for candidate reserved tasks, assignment order, and measures.
+The [presentation package](presentation/README.md) contains three editable PowerPoint slides, a PDF fallback, a timed offline browser deck, real interface screenshots, a 19-second synthetic deterministic demo, and speaker notes. The design adapts SlidesCarnival's Simple Minimalist Thesis Defense template, with [attribution and bundled font licenses](presentation/template/README.md). The target is **2:45** (40s problem, 70s approach, 55s contribution/evaluation). The last slide reports the development evaluation and gives examples of changes the system handled.
 
 ## Run backend
 

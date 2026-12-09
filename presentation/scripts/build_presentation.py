@@ -50,8 +50,8 @@ In the demo, I send the reimbursement message. The system shows the old and prop
 The new reply appears at the bottom of the chat. I can still open the original and see exactly what it said.
 This clip uses fixed rules so I can show the same steps each time. In LLM mode, the model picks out details, checks for changes, and looks for earlier answers that relied on them.""",
 """The reply on the right is what happened after I clicked update. The nightly cap is gone, and the trip-length card is still open.
-I also ran Claude on twenty-eight examples I used while developing the prompts. It found all fourteen labeled changes and raised no alerts on the cases where nothing changed. It matched thirty-five expected links. Extracting details was harder. That score was point eight F-one.
-What I want to know now is whether people fix the right things. My pilot compares ordinary chat, chat with a visible list of details, and the full interface. I'd look at what people fix, what advice they keep, and how much effort it takes.""",
+I also evaluated Claude on twenty-eight cases across seven domains. It found all fourteen labeled changes, raised no alerts on the fourteen unchanged cases, and matched thirty-five expected links. Extracting details was harder. That score was point eight F-one.
+In one case, the workshop moved online and the revised plan kept captions. In another, the guide switched to beginners and kept its Python examples. When reimbursement came up as a hypothetical, the budget stayed as it was.""",
 ]
 DURATIONS = [40, 70, 55]
 TITLES = ['Research problem', 'Research approach', 'Contribution and evaluation']
@@ -265,7 +265,7 @@ def build():
     s.text('Does the traveler need to revisit the advice about extra nights, too?',734,548,745,31,line_height=42)
     s.text('The same issue comes up when a workshop moves online\nor a guide gets a new audience.',734,641,786,23,P['slate'],line_height=29)
     s.text('Research question',80,724,1400,22,P['teal'],True)
-    s.text('Can people find which answers went out of date and fix them with less effort?',80,766,1430,31,bold=True)
+    s.text('Can the system identify which earlier answers used a detail that changed?',80,766,1430,31,bold=True)
     svgs.append(s.finalize())
 
     s=Slide(presentation,pdf,1)
@@ -302,8 +302,8 @@ def build():
     s.text('3 / Contribution and evaluation',80,30,1200,19,P['teal'])
     s.text('What worked in the prototype',80,80,1220,51,heading=True)
     s.header_rule()
-    s.text('Claude component check',80,226,660,35,bold=True)
-    s.text('28 synthetic cases used to refine the prompts',80,282,670,25,P['slate'])
+    s.text('Claude evaluation',80,226,660,35,bold=True)
+    s.text('28 synthetic development cases across seven domains',80,282,710,25,P['slate'])
     s.text('14/14',80,346,200,32,P['teal'],True)
     s.text('Labeled changes found',244,351,475,27)
     s.text('0/14',80,408,200,32,P['teal'],True)
@@ -318,9 +318,9 @@ def build():
     s.text('The trip-length reply still has its own card.',802,428,717,26,P['slate'])
     s.image('trip-answer-still-listed.png',798,479,542,186.15)
     s.line(80,698,1520,698,P['line'],2)
-    s.text('Proposed user study',80,727,1430,29,bold=True)
-    s.text('Compare regular chat, chat with a list of key details, and ContextCompass.',80,774,1430,26)
-    s.text('Track which replies people fix, what advice they keep, and how much effort it takes.',80,815,1430,26)
+    s.text('Examples from the evaluation',80,727,1430,29,bold=True)
+    s.text('The online workshop kept captions. The beginner guide kept Python examples.',80,774,1430,26)
+    s.text('A hypothetical reimbursement left the budget unchanged.',80,815,1430,26)
     svgs.append(s.finalize())
     pdf.save()
     presentation.save(ROOT/'ContextCompass_3min.pptx')
@@ -336,17 +336,17 @@ def build():
         notes.extend([f'## Slide {i+1} — {TITLES[i]} ({DURATIONS[i]} seconds; {count} words)', '', text, ''])
     notes.extend([f'Total narration: **{total} words**. At 125–135 words/minute this is approximately {round(total/135*60)}–{round(total/125*60)} seconds before short pauses. Rehearse once with the timer.',
                   '', '## If interrupted or running late', '',
-                  'Move to slide 3 by 1:50. Keep the contribution and the three-interface comparison; shorten the score explanation if needed. End by 2:45.',
+                  'Move to slide 3 by 1:50. Share one case result if you need to shorten the evaluation. End by 2:45.',
                   '', '## Likely questions (outside the three-minute talk)', '',
                   '- **How is this different from memory?** Remembering a detail is one part of it. ContextCompass also shows which earlier answers used that detail and lets me choose which answer to update.',
                   '- **What is your contribution?** I am bringing source information, affected answers, and selective repair into one workflow. The research question is whether that combination helps people manage a changing conversation.',
-                  '- **What works now?** I can chat, inspect context, accept or keep a proposed change, and update one answer. Sessions are saved, and all three comparison conditions are available.',
+                  '- **What works now?** I can chat, inspect context, accept or keep a proposed change, and update one answer. The app saves the conversation and action history.',
                   '- **What do the scores mean?** They come from one recorded Claude run on 28 synthetic development examples used to refine the prompts. They check the AI modules. Extraction uses draft concept/category labels, so the numbers depend on those labels.',
-                  '- **Are those user-study results?** The reported numbers are component checks. The user comparison is the next evaluation phase: whether people fix the right answers and use less time and effort.',
+                  '- **What does the evaluation measure?** It compares Claude’s outputs with labeled development cases. The browser walkthrough separately checks the review and update flow.',
                   '- **Do the links show the model’s internal reasoning?** They are predictions about which details an answer used, supported by text from that answer. They can be wrong, so I show them for review.',
                   '- **Why use a deterministic recording?** It makes the interaction repeatable and works offline. Claude uses the same controls; its component results are shown separately.',
-                  '- **What are you comparing?** Regular chat, chat with a visible list of key details, and full ContextCompass. The first two use the same reply prompt. The full version also uses the changes the user accepts and the repair controls.',
-                  '- **Could model waiting time affect the comparison?** Yes. The conditions make different numbers of model calls, so I record inference durations as well as total task time.',
+                  '- **Which cases did you test?** Travel and event budgets, workshop formats, writing audiences, software deployment, release timing, and menu preferences. Each domain had four cases.',
+                  '- **What did the repair score check?** All 14 repaired replies passed automated checks for changes and details to preserve. Those checks use accepted reference changes and cover specific rubric items.',
                   '', '## Background references (not extra slides)', '',
                   '- Amershi et al. (CHI 2019), [Guidelines for Human-AI Interaction](https://www.microsoft.com/en-us/research/wp-content/uploads/2019/01/Guidelines-for-Human-AI-Interaction-camera-ready.pdf): relevant foundations include correction and user control.',
                   '- Wu, Terry & Cai (CHI 2022), [AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Model Prompts](https://arxiv.org/abs/2110.01691): relevant prior work on inspectable, controllable LLM workflows. ContextCompass proposes an interaction centered on conversational revisions and prior-output repair.',

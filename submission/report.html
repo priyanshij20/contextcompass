@@ -55,7 +55,7 @@
 
   <div class="abstract">
     <strong class="label">Abstract</strong>
-    <p>When an AI assistant learns that a traveler’s hotel will be reimbursed, it can use that information in its next reply. The traveler still has to find earlier recommendations based on a budget that included the hotel. I built ContextCompass to help with that part of the task. It shows where the budget came from, takes the user to earlier replies that used it, and lets the user update one reply at a time. In a browser walkthrough, updating the hotel reply left the trip-length reply available for review. A separate Claude run on 28 development cases found all 14 labeled changes and flagged none of the 14 unchanged cases. The model scored 0.80 F1 on extracting details. I have yet to measure whether people make better corrections with the interface.</p>
+    <p>When an AI assistant learns that a traveler’s hotel will be reimbursed, it can use that information in its next reply. The traveler still has to find earlier recommendations based on a budget that included the hotel. I built ContextCompass to help with that part of the task. It shows where the budget came from, takes the user to earlier replies that used it, and lets the user update one reply at a time. In a browser walkthrough, updating the hotel reply left the trip-length reply available for review. A separate Claude run on 28 development cases found all 14 labeled changes and flagged none of the 14 unchanged cases. The model scored 0.80 F1 on extracting details. Claude matched all 35 expected links to earlier replies.</p>
   </div>
 
   <h2>1. Problem and motivation</h2>
@@ -121,14 +121,13 @@
 <section class="sheet">
   <h2>6. Discussion and limitations</h2>
   <p>Extraction was the weakest result under the draft labels. For example, the model sometimes called a request a decision where the labels called it a constraint. In three cases it split a detail into two, and the run counted the second item as extra. These differences matter because a missing or poorly described detail can hide a later change.</p>
-  <p>I used the same cases to refine the prompts, so the scores could look different on new conversations. Also, tracing dependencies in fixed replies doesn’t tell us how the full system behaves if the extraction step misses something. The browser check establishes that the controls worked in the travel example. I did not collect data from participants.</p>
+  <p>I used the same cases to refine the prompts, so the scores could look different on new conversations. Also, tracing dependencies in fixed replies doesn’t tell us how the full system behaves if the extraction step misses something. The browser check establishes that the controls worked in the travel example. The results describe the labeled cases and the travel walkthrough.</p>
 
-  <h2>7. Proposed formative study</h2>
-  <p>I propose a six-person pilot. Each person would try regular chat, chat with a list of key details and their sources, and the full ContextCompass interface. I would vary the order and give people different tasks in each version. In one candidate task, a venue bans screens after the assistant has suggested tablet activities for a museum visit. The model would stay the same across all three versions.</p>
-  <p>Reviewers would first mark which replies relied on tablets and which advice could stay. I would compare those judgments with what people change, look for useful advice lost during a repair, and record time and self-reported effort. I would track model waiting time separately, since full ContextCompass can make more model calls per turn.</p>
+  <h2>7. Examples from the evaluation</h2>
+  <p>When the workshop moved online, Claude flagged the change. The repaired reply replaced the room reservation with a video platform and kept the caption requirement. When the guide switched from experienced engineers to beginners, the revised reply simplified the language and kept the Python examples. Asking what might happen if the hotel were reimbursed triggered no drift alert.</p>
 
   <h2>8. Conclusion</h2>
-  <p>In the travel example, the traveler can remove a hotel price cap without asking the assistant to redo the trip plan. The pilot would test whether that control helps people find the replies that need attention and keep the advice they still want.</p>
+  <p>In the travel example, the traveler can remove a hotel price cap without asking the assistant to redo the trip plan. The benchmark examples show what the replies changed and which details they kept under the evaluated conditions.</p>
 
   <h2>References</h2>
   <ol class="refs">

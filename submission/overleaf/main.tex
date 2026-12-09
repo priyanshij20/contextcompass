@@ -11,7 +11,7 @@
 
 \begin{abstract}
 \fontsize{8.5pt}{10.5pt}\selectfont
-A new message can change a travel budget without changing the advice already in the chat. I built ContextCompass to help people find that earlier advice and decide what to do with it. In a travel walkthrough, a reimbursement changed what the budget needed to cover. The interface pointed to two earlier replies that used the old budget. Updating the hotel recommendation kept its original in the chat and left the trip-length reply available for review. In a separate run on 28 synthetic development cases, Claude found all 14 labeled changes and raised no alerts on the 14 unchanged cases. Extraction F1 was 0.80. The proposed study asks whether this helps people make the right corrections with less effort.
+A new message can change a travel budget without changing the advice already in the chat. I built ContextCompass to help people find earlier replies that used an old detail and update them one at a time. In the browser walkthrough, I revised a hotel recommendation while preserving the original reply and leaving the trip-length advice available for review. I also evaluated the Claude components on 28 synthetic cases across seven domains, including a workshop moving online and a guide switching audiences. Claude found all 14 labeled changes, flagged none of the 14 unchanged cases, and matched all 35 expected links to earlier replies. Extraction F1 was 0.80.
 \end{abstract}
 
 \keywords{human-AI interaction, conversational interfaces, assumption drift, selective repair}

@@ -11,7 +11,7 @@ The repository versions the builder, script content, documentation, and curated 
 - [Editable PowerPoint](ContextCompass_3min.pptx): three slides, speaker notes, embedded MP4, and slide timings of 40/70/55 seconds.
 - [PDF fallback](ContextCompass_3min.pdf): three static pages with actual interface images. The recording cannot play inside the PDF.
 - [Browser presentation](index.html): offline deck with a timer, automatic slide transitions, and a timed video cue. Open in Chrome; no application server or API credential is needed. Keep the adjacent `assets/` folder with it.
-- [Speaker script and likely questions](speaker_notes.md): 318 spoken words, written around the travel example, plus separate Q&A preparation. The longer submission walkthrough has its own [voiceover script](../submission/voiceover.md).
+- [Speaker script and likely questions](speaker_notes.md): 306 spoken words covering the travel walkthrough and evaluation results. The longer submission walkthrough has its own [voiceover script](../submission/voiceover.md).
 - [19-second working demo](assets/contextcompass-demo.mp4): actual React/FastAPI interaction, using an isolated deterministic engine and synthetic travel messages.
 - [Slide previews](previews/): PNGs for quick review.
 
@@ -33,7 +33,7 @@ The interface, structured LLM modules, deterministic mode, three fixed study con
 
 Slide 3 reports both the deterministic browser walkthrough and a recorded Claude component run. Across 28 **development** cases, the model found 14/14 labeled changes, raised no false flags among 14 non-change cases, matched 35/35 expected dependency links, and achieved extraction F1 0.80. These cases informed prompt tuning. See [evaluation evidence and limitations](evaluation_evidence.md).
 
-The participant study remains planned. The [pilot preparation document](../docs/pilot_plan.md) supplies candidate reserved tasks, a manual counterbalanced assignment table, explicit completion timing, and draft scoring/effort questions. Independent adjudication, final task/protocol decisions, and participant data collection remain research work. This presentation does not claim that effort or accuracy has already improved.
+The workshop and beginner-guide examples illustrate what the repaired replies changed and kept. The hypothetical reimbursement example illustrates an unchanged budget. The figures summarize a model evaluation on labeled development cases and a separate deterministic interface check.
 
 ## Rebuild the artifacts
 

@@ -4,7 +4,7 @@ The assistant suggests a \$100--\$140 nightly rate for a hotel because the room 
 
 I use \emph{assumption drift} for a change in a detail that an earlier answer already used. The new budget tells the traveler what to spend going forward. The old replies still need a second look. I designed the review to start with the message that changed the budget and lead to the replies that used it.
 
-The hotel is one example. A workshop could move online after the assistant suggested activities for a physical room. A guide could switch from experienced readers to beginners after the assistant chose its terminology and examples. In each case, ContextCompass is designed to help people find the advice that depended on the original plan and decide what to update.
+The hotel is one example. I also evaluated cases in which a workshop moved online or a guide changed its audience from experienced engineers to beginners. Each case tests whether the system can flag the new requirement and trace it back to earlier answers that used the old one.
 
 \section{Related work and design rationale}
 
@@ -45,7 +45,7 @@ The video uses built-in deterministic rules so the same four messages produce th
 
 \subsection{Component benchmark}
 
-I used 28 synthetic development cases across seven domains for the November 6 Claude run. Half changed a detail from an earlier message. The others included cases such as asking what might happen if the hotel were reimbursed. Model and dataset details are in the \href{https://github.com/priyanshij20/contextcompass/blob/main/presentation/evaluation_evidence.md}{evaluation record}.
+I used 28 synthetic cases for the November 6 Claude evaluation, with four cases each on travel budgets, event budgets, workshop formats, writing audiences, software deployment, release timing, and menu preferences. Half revised a detail from an earlier message. The other half included hypotheticals, restatements, and unrelated additions. Model and dataset details are in the \href{https://github.com/priyanshij20/contextcompass/blob/main/presentation/evaluation_evidence.md}{evaluation record}.
 
 An extraction matched when the model found the expected concept and assigned it the expected category. For change detection and dependency tracing, I compared the predicted context IDs with the labeled IDs. The replies used to test the tracer were fixed. For repair, the task started with an approved reference change, and automated checks looked at what the revised answer changed or kept.
 
@@ -67,6 +67,14 @@ Repair & 14/14 automated rubrics passed & Accepted reference revisions \\
 \caption{One Claude run on the 28 development cases. The repair results still require human review.}
 \label{tab:results}
 \end{table}
+
+\subsection{Examples from the evaluation}
+
+\textbf{Workshop format.} When the workshop moved online, Claude flagged the format change and matched both expected links in the original plan, one for format and one for captions. Given the accepted change, the repaired reply replaced the room reservation with a video platform and kept the caption requirement. The extraction score was lower in this case because the model called the new format a decision and the draft label called it a constraint.
+
+\textbf{Writing audience.} When the guide switched from experienced engineers to beginners, Claude flagged the audience change. The revised reply recommended plain language and step-by-step explanations while keeping the Python examples. It passed the automatic checks for the new audience and the unchanged Python requirement.
+
+\textbf{Hypothetical reimbursement.} When the traveler asked what would happen if the hotel were reimbursed, the evaluation recorded no drift alert and no dependency links for the hypothetical reply.
 
 \subsection{What changed in the browser}
 
@@ -91,14 +99,8 @@ In the browser test, accepting the reimbursement brought up two cards. I clicked
 
 Extraction had the lowest score. The model sometimes labeled a request as a decision where the draft labels called it a constraint. In three cases it split one expected detail in two, so the scoring counted the extra item. That distinction matters in the interface. If the system misses a detail or records it poorly, it can miss a later change.
 
-I refined the prompts on these cases, so the scores tell me how the components did on familiar examples. The fixed-reply test also leaves open what happens when an earlier stage misses a detail. The travel walkthrough shows that the controls worked in that scenario. Whether people make better repairs or spend less time is a question for the pilot.
-
-\section{Proposed formative study}
-
-I propose a six-person pilot. Each person would try regular chat, chat with a list of key details and their sources, and the full ContextCompass interface. I would vary the order and give people different tasks in each version. In one candidate task, a venue bans screens after the assistant has suggested tablet activities for a museum visit. The model would stay the same across all three versions.
-
-For the museum task, reviewers would mark which replies rely on tablets and which advice still makes sense after the ban. I would compare those judgments with what people choose to change, check for useful advice lost in the update, and record time and reported effort. Model waiting time would be recorded separately because the full interface can make more calls per turn.
+I refined the prompts on these cases, so the scores describe performance on familiar examples. Testing the tracer with fixed replies and giving the repair module an accepted change helped isolate each component. Those scores leave open how errors carry from one step to the next in an open-ended conversation. The browser walkthrough checked the full review and update sequence with deterministic rules.
 
 \section{Conclusion}
 
-The traveler removed the nightly price cap from the hotel reply and could come back to the trip-length reply later. The proposed study would test whether that choice helps people fix the replies that need attention while keeping the advice they can still use.
+ContextCompass connects a change to the earlier advice that used it. The browser walkthrough showed that a user can update one reply while keeping the original and leaving the other reply available. In the Claude evaluation, changing a workshop format or a guide's audience led to revisions that kept the caption and Python requirements. Extracting and labeling details was the least consistent part of the evaluation.
