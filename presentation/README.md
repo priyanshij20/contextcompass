@@ -25,7 +25,7 @@ Space starts or pauses; arrows change slides manually and pause the clock; **R**
 
 The demo sits in a separate window frame with a title bar, border, and shadow in all three formats. The browser version has its own **Pause demo / Resume demo** button beside the play link. This pauses the clip while the talk timer continues. The toolbar's **Pause** stops both the clock and the clip. **Play demo / Replay demo** is always available on slide 2 and restarts the clip, including after you leave and return to the slide or finish the talk.
 
-For PowerPoint, install the supplied [font files](assets/fonts/) if Archivo Black/Roboto are absent, enable **Use Timings** in Slide Show, and click the embedded video on slide 2 at “In the demo…”. Office-specific playback has not been tested on this machine because PowerPoint/Keynote is unavailable. The browser version is the tested playback route and loads its fonts locally. The PDF embeds its fonts. The PPTX contains all three slides, notes, an embedded MP4, and timing metadata. The PDF shows the two affected answers in a still image.
+For desktop PowerPoint, install the supplied [font files](assets/fonts/) if Archivo Black/Roboto are absent, enable **Use Timings** in Slide Show, and click the video on slide 2 at “In the demo…”. The builder embeds an H.264 MP4 with silent AAC audio for offline playback. The media and click action can be verified inside the PPTX. Desktop PowerPoint is unavailable on this machine for an in-app playback check. The PDF shows the two affected answers in a still image.
 
 ## What the presentation claims
 

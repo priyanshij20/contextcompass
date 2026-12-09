@@ -1,0 +1,20 @@
+\documentclass[manuscript,screen,review,nonacm]{acmart}
+
+\graphicspath{{figures/}{../../presentation/assets/}}
+
+% nonacm keeps the journal layout without publication metadata.
+
+\begin{document}
+\title[ContextCompass]{ContextCompass: Repairing Outdated Advice in AI Conversations}
+\author{Priyanshi Jain}
+
+\begin{abstract}
+When an AI assistant learns that a traveler's hotel will be reimbursed, it can use that information in its next reply. The traveler still has to find earlier recommendations based on a budget that included the hotel. I built ContextCompass to help with that part of the task. It shows where the budget came from, takes the user to earlier replies that used it, and lets the user update one reply at a time. In a browser walkthrough, updating the hotel reply left the trip-length reply available for review. A separate Claude run on 28 development cases found all 14 labeled changes and flagged none of the 14 unchanged cases. The model scored 0.80 F1 on extracting details. A participant study is proposed.
+\end{abstract}
+
+\keywords{human-AI interaction, conversational interfaces, assumption drift, selective repair}
+\maketitle
+\input{report-body}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}

@@ -15,7 +15,7 @@ The backend supports a deterministic demo engine and an opt-in structured LLM in
 
 ## Final submission
 
-The [submission guide](submission/README.md) describes the three-minute system walkthrough, revised slides, and [research report](submission/report.html). The report documents the deterministic walkthrough and the recorded Claude component benchmark. The participant comparison is a proposed study.
+The [submission guide](submission/README.md) describes the three-minute system walkthrough, revised slides, and [editable LaTeX report](submission/overleaf/main.tex). The report documents the deterministic walkthrough and the recorded Claude component benchmark. The participant comparison is a proposed study.
 
 ## Architecture
 

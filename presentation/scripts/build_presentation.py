@@ -39,6 +39,7 @@ DESIGN_CREDIT = ('Design credit (not spoken): Adapted from Simple Minimalist The
                  f'by SlidesCarnival, {TEMPLATE_URL}, under CC BY 4.0 '
                  '(https://creativecommons.org/licenses/by/4.0/). Content and layout adapted for ContextCompass.')
 VIDEO = {'x':80, 'y':228, 'width':970, 'height':606.25}
+DESKTOP_DEMO = ASSETS / 'contextcompass-demo-powerpoint.mp4'
 
 SCRIPT = [
 """Hi everyone, I'm Priyanshi, and this is ContextCompass.
@@ -223,9 +224,14 @@ def prepare_media():
             final.write_bytes(clean.read_bytes())
     elif int(dimensions[2])!=900:
         raise ValueError('Unexpected demo video format; expected the actual 1440x900 interface')
-    # The static fallback shows the completed repair; playback starts normally.
-    subprocess.run([ffmpeg,'-y','-hide_banner','-loglevel','error','-ss','17','-i',str(final),
-                    '-frames:v','1',str(ASSETS/'video-poster.png')],check=True)
+    # Pair H.264 with silent AAC for PowerPoint. Copy the original video stream.
+    subprocess.run([
+        ffmpeg, '-y', '-hide_banner', '-loglevel', 'error', '-i', str(final),
+        '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo',
+        '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
+        '-c:a', 'aac', '-b:a', '64k', '-shortest', '-movflags', '+faststart',
+        str(DESKTOP_DEMO),
+    ], check=True)
 
 
 def build():
@@ -276,10 +282,11 @@ def build():
     s.line(69,222,1061,222,'D2D7DD',1)
     video_x,video_y,video_width,video_height=(VIDEO[k] for k in ['x','y','width','height'])
     s.image('impact-demo-poster.png',video_x,video_y,video_width,video_height)
-    s.slide.shapes.add_movie(str(ASSETS/'contextcompass-demo.mp4'),Inches(video_x/120),
+    movie=s.slide.shapes.add_movie(str(DESKTOP_DEMO),Inches(video_x/120),
           Inches(video_y/120),Inches(video_width/120),Inches(video_height/120),
           poster_frame_image=str(ASSETS/'impact-demo-poster.png'),mime_type='video/mp4')
-    s.text('Embedded demo · 19 seconds',80,847,320,22,P['teal'],True)
+    movie.name='Play ContextCompass demo (19 seconds)'
+    s.text('Click video to play · 19 seconds',80,847,325,21,P['teal'],True)
     s.text('Deterministic mode · synthetic example',405,849,640,21,P['slate'])
     for y,title,description in [
         (240,'Where the budget came from','The panel points to the turn where I gave the budget.'),
