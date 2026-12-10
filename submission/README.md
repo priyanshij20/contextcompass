@@ -9,7 +9,7 @@
 
 The video shows a fictional travel conversation in the running React/FastAPI prototype. It follows the budget from its source turn to a proposed change, shows two affected answers, and repairs the hotel recommendation while preserving the originals. The MP4 has no audio track. Record your narration over it using the [timed script](voiceover.md) and submit the narrated export. The [LaTeX report](overleaf/report-body.tex) describes that walkthrough and gives results from the [Claude evaluation](../presentation/evaluation_evidence.md) across 28 synthetic cases.
 
-The presentation has three slides and a 2:45 target. Open the PPTX in desktop PowerPoint and click the video on slide 2 in Slide Show. The 19-second MP4 is embedded in the PPTX and is also available as `dist/ContextCompass_Slide_Demo.mp4` for standalone playback. The slide PDF shows a still. Use the separate three-minute MP4 for the system-video submission. Reviewers need GitHub access to the private source repository.
+The presentation has three slides and a 2:45 target. Open the PPTX in desktop PowerPoint and click the video on slide 2 in Slide Show. The 19-second MP4 is embedded in the PPTX and is also available as `dist/ContextCompass_Slide_Demo.mp4` for standalone playback. The slide PDF shows a still. Use the separate three-minute MP4 for the system-video submission. The source repository is public and the report links to it.
 
 ## Rebuild the local files
 
