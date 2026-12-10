@@ -1,6 +1,6 @@
 # ContextCompass video voiceover
 
-Start the silent walkthrough at 0:00. Read the paragraphs in your own words if that feels more natural. The times mark what changes on screen, so use them as cues and let the video breathe between lines.
+Start the silent walkthrough at 0:00. Use the timestamps to match your narration to what changes on screen. Leave a short pause if you finish a line early.
 
 ### 0:00–0:12 · Title
 
@@ -44,4 +44,4 @@ The trip-length card is still here. I can come back and update it separately.
 
 ### 2:46–3:00 · Closing screen
 
-This was a fictional trip in the repeatable demo mode. I could see what changed, find the advice it affected, and fix the one answer I needed.
+This was one example in demo mode. In the 28-case evaluation, I also tested a workshop moving online and a guide switching to beginners.
